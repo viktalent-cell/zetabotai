@@ -1,0 +1,553 @@
+/* ==========================================================================
+   Nexuslogic.in Interaction Scripts
+   ========================================================================== */
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    // ================= DYNAMIC SPA ROUTING =================
+    const navLinks = document.querySelectorAll('.nav-link, .foot-link');
+    const sections = document.querySelectorAll('.page-section');
+    const mobileNav = document.getElementById('main-nav');
+    const mobileToggle = document.getElementById('mobile-toggle');
+
+    function navigateToPage(pageId) {
+        // Hide all sections with transition
+        sections.forEach(sec => {
+            sec.classList.remove('active-section');
+        });
+
+        // Show targets
+        const targetSection = document.getElementById(`page-${pageId}`);
+        if (targetSection) {
+            targetSection.classList.add('active-section');
+        }
+
+        // Update active class on links
+        navLinks.forEach(link => {
+            if (link.getAttribute('data-page') === pageId) {
+                link.classList.add('active');
+            } else {
+                link.classList.remove('active');
+            }
+        });
+
+        // Close mobile menu if active
+        if (mobileNav.classList.contains('mobile-active')) {
+            mobileNav.classList.remove('mobile-active');
+            mobileToggle.classList.remove('active');
+        }
+
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Nav Link Click Event
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetPage = link.getAttribute('data-page');
+            if (targetPage) {
+                navigateToPage(targetPage);
+            }
+        });
+    });
+
+    // Mobile Navigation Toggle
+    if (mobileToggle) {
+        mobileToggle.addEventListener('click', () => {
+            mobileNav.classList.toggle('mobile-active');
+            mobileToggle.classList.toggle('active');
+        });
+    }
+
+    // Logo Click triggers Home Page
+    const logoNav = document.getElementById('nav-logo');
+    if (logoNav) {
+        logoNav.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigateToPage('home');
+        });
+    }
+
+    // Navigation redirects for CTA buttons
+    const btnAboutRedirect = document.querySelector('.btn-about-redirect');
+    if (btnAboutRedirect) {
+        btnAboutRedirect.addEventListener('click', () => navigateToPage('about'));
+    }
+
+    const btnServicesRedirect = document.querySelector('.btn-services-redirect');
+    if (btnServicesRedirect) {
+        btnServicesRedirect.addEventListener('click', () => navigateToPage('services'));
+    }
+
+
+    // ================= ROI SAVINGS CALCULATOR =================
+    const rateInput = document.getElementById('calc-rate');
+    const hoursInput = document.getElementById('calc-hours');
+    const leadsInput = document.getElementById('calc-leads');
+
+    const rateDisplay = document.getElementById('rate-display');
+    const hoursDisplay = document.getElementById('hours-display');
+    const leadsDisplay = document.getElementById('leads-display');
+
+    const outHours = document.getElementById('out-hours-saved');
+    const outMoney = document.getElementById('out-money-saved');
+    const recSetup = document.getElementById('rec-setup');
+
+    function calculateSavings() {
+        const hourlyRate = parseInt(rateInput.value) || 30;
+        const hoursPerWeek = parseInt(hoursInput.value) || 15;
+        const monthlyLeads = parseInt(leadsInput.value) || 100;
+
+        // Display current values
+        rateDisplay.textContent = `$${hourlyRate}`;
+        hoursDisplay.textContent = `${hoursPerWeek} hrs`;
+        leadsDisplay.textContent = monthlyLeads;
+
+        // Perform calculation: Estimate 80% automation efficiency
+        // Average month is 4.33 weeks
+        const monthlyHoursSaved = Math.round(hoursPerWeek * 4.33 * 0.8);
+        const monthlyDollarsSaved = Math.round(monthlyHoursSaved * hourlyRate);
+
+        outHours.textContent = `${monthlyHoursSaved} hrs`;
+        outMoney.textContent = `$${monthlyDollarsSaved.toLocaleString()}`;
+
+        // Recommended Tier
+        if (monthlyHoursSaved >= 40) {
+            recSetup.textContent = 'Operations Autopilot (Tier 2)';
+            recSetup.className = 'text-cyan';
+        } else {
+            recSetup.textContent = 'Starter Setup (Tier 1)';
+            recSetup.className = 'text-glow';
+        }
+    }
+
+    if (rateInput && hoursInput && leadsInput) {
+        [rateInput, hoursInput, leadsInput].forEach(slider => {
+            slider.addEventListener('input', calculateSavings);
+        });
+        // Run initial calculation
+        calculateSavings();
+    }
+
+
+    // ================= BILLING PRICING TOGGLE =================
+    const billingCheckbox = document.getElementById('billing-checkbox');
+    const amtStarter = document.getElementById('amt-starter');
+    const amtGrowth = document.getElementById('amt-growth');
+    const amtPartner = document.getElementById('amt-partner');
+    const perStarter = document.getElementById('per-starter');
+    const perGrowth = document.getElementById('per-growth');
+    const perPartner = document.getElementById('per-partner');
+
+    if (billingCheckbox) {
+        billingCheckbox.addEventListener('change', () => {
+            if (billingCheckbox.checked) {
+                // Annual Plan: 20% discount
+                amtStarter.textContent = '799';
+                perStarter.textContent = 'one-time';
+                amtGrowth.textContent = '1,999';
+                perGrowth.textContent = 'one-time';
+                amtPartner.textContent = '1,200';
+                perPartner.textContent = '/month (billed annually)';
+            } else {
+                // Monthly Plan
+                amtStarter.textContent = '999';
+                perStarter.textContent = 'one-time';
+                amtGrowth.textContent = '2,499';
+                perGrowth.textContent = 'one-time';
+                amtPartner.textContent = '1,500';
+                perPartner.textContent = '/month';
+            }
+        });
+    }
+
+
+    // ================= LEAD MAGNETS & MODALS TRIGGER SYSTEM =================
+    const modalChecksheet = document.getElementById('modal-checksheet');
+    const checksheetClose = document.getElementById('checksheet-modal-close');
+    const checksheetForm = document.getElementById('checksheet-download-form');
+    const checksheetSuccess = document.getElementById('checksheet-success');
+
+    // Trigger Download Modals
+    document.querySelectorAll('.btn-checksheet-trigger').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            modalChecksheet.classList.remove('hidden');
+            checksheetForm.classList.remove('hidden');
+            checksheetSuccess.classList.add('hidden');
+        });
+    });
+
+    if (checksheetClose) {
+        checksheetClose.addEventListener('click', () => {
+            modalChecksheet.classList.add('hidden');
+        });
+    }
+
+    if (checksheetForm) {
+        checksheetForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('check-email').value;
+            if (email) {
+                checksheetForm.classList.add('hidden');
+                checksheetSuccess.classList.remove('hidden');
+            }
+        });
+    }
+
+    // Get Free Sample Triggers (Redirects to Contact Form with fields pre-selected)
+    document.querySelectorAll('.btn-sample-trigger').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            
+            // Navigate to Contact tab
+            navigateToPage('contact');
+
+            // Pre-fill selection based on context
+            const offerRadio = document.getElementById('offer-sample');
+            if (offerRadio) offerRadio.checked = true;
+
+            const serviceText = btn.getAttribute('data-service');
+            const industrySelect = document.getElementById('form-industry');
+            const bottleneckSelect = document.getElementById('form-bottleneck');
+
+            if (serviceText && bottleneckSelect) {
+                if (serviceText.includes('WhatsApp')) {
+                    bottleneckSelect.value = 'Scheduling';
+                } else if (serviceText.includes('Chatbots')) {
+                    bottleneckSelect.value = 'Chatbots';
+                } else if (serviceText.includes('Workflow')) {
+                    bottleneckSelect.value = 'Workflows';
+                }
+            }
+
+            // Scroll to Form
+            const formBox = document.querySelector('.contact-card-box');
+            if (formBox) {
+                formBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    });
+
+    // Book Audit triggers Contact/Scheduler redirection
+    document.querySelectorAll('.btn-book-trigger').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigateToPage('contact');
+            
+            // Pre-fill radio
+            const callRadio = document.getElementById('offer-call');
+            if (callRadio) callRadio.checked = true;
+
+            // Scroll to Scheduler
+            const schedulerBox = document.querySelector('.scheduler-card-box');
+            if (schedulerBox) {
+                schedulerBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    });
+
+
+    // ================= CONTACT FORM LEAD SUBMISSION =================
+    const leadForm = document.getElementById('lead-capture-form');
+    const formSuccess = document.getElementById('form-success-state');
+    const resetFormBtn = document.getElementById('btn-reset-form');
+    const successMsgText = document.getElementById('success-message-text');
+
+    if (leadForm) {
+        leadForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('form-name').value;
+            const selectedOffer = document.querySelector('input[name="form-offer"]:checked').value;
+
+            // Hide form and display success with personalized message
+            leadForm.classList.add('hidden');
+            formSuccess.classList.remove('hidden');
+
+            if (selectedOffer === 'sample') {
+                successMsgText.textContent = `Thank you, ${name}! Vikram will design your free web design / automation mockup and email you a secure preview link within 48 hours.`;
+            } else if (selectedOffer === 'checksheet') {
+                successMsgText.textContent = `Thank you, ${name}! We have sent the Custom AI Feasibility Checksheet PDF directly to your business inbox.`;
+            } else {
+                successMsgText.textContent = `Thank you, ${name}! Your 10-Minute Audit Call has been logged. Please lock in a slot on the calendar widget next to this form to secure your appointment.`;
+            }
+        });
+    }
+
+    if (resetFormBtn) {
+        resetFormBtn.addEventListener('click', () => {
+            leadForm.reset();
+            leadForm.classList.remove('hidden');
+            formSuccess.classList.add('hidden');
+        });
+    }
+
+
+    // ================= CALENDLY/TIDYCAL INTERACTIVE CALENDAR =================
+    const calDaysContainer = document.getElementById('cal-days-container');
+    const calMonthYear = document.getElementById('cal-month-year');
+    const calPrev = document.getElementById('cal-prev');
+    const calNext = document.getElementById('cal-next');
+    const timeSlotsContainer = document.getElementById('time-slots-container');
+    const selectedDateLbl = document.getElementById('selected-date-lbl');
+
+    const modalBooking = document.getElementById('modal-booking-confirm');
+    const bookingClose = document.getElementById('booking-modal-close');
+    const bookingFinalForm = document.getElementById('booking-final-form');
+    const bookingSuccessBox = document.getElementById('booking-success');
+    const confTime = document.getElementById('conf-slot-time');
+    const confDate = document.getElementById('conf-slot-date');
+
+    let currentYear = 2026;
+    let currentMonth = 5; // June (0-indexed represents Jan, so 5 represents June)
+    let selectedDateString = '';
+
+    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    
+    function renderCalendar() {
+        if (!calDaysContainer) return;
+        calDaysContainer.innerHTML = '';
+        calMonthYear.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+
+        // Get first day of the month
+        // Days of week: 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+        const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+        // We only render Weekdays (Mon-Fri) for business bookings.
+        // Therefore, let's adjust grid outputs.
+        // We will output days. Empty placeholders for previous month offsets.
+        
+        // Let's create calendar structure. We want 5 columns (Mon, Tue, Wed, Thu, Fri).
+        // Let's loop dates and inject only if it is a weekday.
+        
+        let startDay = new Date(currentYear, currentMonth, 1);
+        
+        // Find starting padding
+        // If 1st is Mon (1) -> 0 padding
+        // If 1st is Tue (2) -> 1 padding
+        // If 1st is Wed (3) -> 2 padding
+        // If 1st is Thu (4) -> 3 padding
+        // If 1st is Fri (5) -> 4 padding
+        // If 1st is Sat (6) or Sun (0) -> we skip to Monday padding rules
+        let firstDayOfWeek = startDay.getDay();
+        let paddingDays = 0;
+        if (firstDayOfWeek >= 1 && firstDayOfWeek <= 5) {
+            paddingDays = firstDayOfWeek - 1;
+        } else if (firstDayOfWeek === 6) { // Sat
+            paddingDays = 0; // starts next Monday
+        } else if (firstDayOfWeek === 0) { // Sun
+            paddingDays = 0; // starts next Monday
+        }
+
+        // Add padding
+        for (let i = 0; i < paddingDays; i++) {
+            const emptyNode = document.createElement('div');
+            emptyNode.className = 'cal-day empty';
+            calDaysContainer.appendChild(emptyNode);
+        }
+
+        // Add actual calendar days
+        for (let day = 1; day <= daysInMonth; day++) {
+            const checkDate = new Date(currentYear, currentMonth, day);
+            const dayOfWeek = checkDate.getDay();
+
+            // Only append if Mon-Fri (1-5)
+            if (dayOfWeek >= 1 && dayOfWeek <= 5) {
+                const dayNode = document.createElement('div');
+                dayNode.className = 'cal-day active-day';
+                dayNode.textContent = day;
+                dayNode.setAttribute('data-day', day);
+
+                // Add past day check
+                if (currentYear === 2026 && currentMonth === 5 && day < 5) {
+                    dayNode.classList.add('disabled');
+                    dayNode.classList.remove('active-day');
+                }
+
+                dayNode.addEventListener('click', () => {
+                    if (dayNode.classList.contains('disabled')) return;
+
+                    // Clear previous selection
+                    document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('selected-day'));
+                    dayNode.classList.add('selected-day');
+
+                    // Show timeslots
+                    const displayDay = `${monthNames[currentMonth]} ${day}`;
+                    selectedDateString = displayDay;
+                    selectedDateLbl.textContent = displayDay;
+                    timeSlotsContainer.classList.remove('hidden');
+                });
+
+                calDaysContainer.appendChild(dayNode);
+            }
+        }
+    }
+
+    if (calPrev) {
+        calPrev.addEventListener('click', () => {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            timeSlotsContainer.classList.add('hidden');
+            renderCalendar();
+        });
+    }
+
+    if (calNext) {
+        calNext.addEventListener('click', () => {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            timeSlotsContainer.classList.add('hidden');
+            renderCalendar();
+        });
+    }
+
+    // Initialize Calendar
+    renderCalendar();
+
+    // Time Slot Select triggers confirmation modal
+    document.querySelectorAll('.time-slot-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const time = btn.textContent;
+            confTime.textContent = time;
+            confDate.textContent = selectedDateString || "Selected Date";
+
+            modalBooking.classList.remove('hidden');
+            bookingFinalForm.classList.remove('hidden');
+            bookingSuccessBox.classList.add('hidden');
+        });
+    });
+
+    if (bookingClose) {
+        bookingClose.addEventListener('click', () => {
+            modalBooking.classList.add('hidden');
+        });
+    }
+
+    if (bookingFinalForm) {
+        bookingFinalForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            bookingFinalForm.classList.add('hidden');
+            bookingSuccessBox.classList.remove('hidden');
+        });
+    }
+
+
+    // ================= WHATSAPP POPUP TOGGLE =================
+    const waBubble = document.getElementById('wa-bubble');
+    const waPopup = document.getElementById('wa-popup');
+    const waPopupClose = document.getElementById('wa-popup-close');
+
+    if (waBubble && waPopup) {
+        waBubble.addEventListener('click', () => {
+            waPopup.classList.toggle('hidden');
+            // Hide notification badge once clicked
+            const badge = waBubble.querySelector('.wa-notification-badge');
+            if (badge) badge.classList.add('hidden');
+        });
+    }
+
+    if (waPopupClose) {
+        waPopupClose.addEventListener('click', (e) => {
+            e.stopPropagation(); // Prevent bubble toggle triggers
+            waPopup.classList.add('hidden');
+        });
+    }
+
+
+    // ================= MOCK AI CHATBOT SYSTEM =================
+    const botBubble = document.getElementById('bot-bubble');
+    const botWindow = document.getElementById('bot-window');
+    const botWinClose = document.getElementById('bot-win-close');
+    
+    const botMessagesBox = document.getElementById('bot-messages-box');
+    const botInputField = document.getElementById('bot-input-field');
+    const botSendBtn = document.getElementById('btn-bot-send');
+
+    if (botBubble && botWindow) {
+        botBubble.addEventListener('click', () => {
+            botWindow.classList.toggle('hidden');
+        });
+    }
+
+    if (botWinClose) {
+        botWinClose.addEventListener('click', () => {
+            botWindow.classList.add('hidden');
+        });
+    }
+
+    function appendMessage(text, sender) {
+        const msgNode = document.createElement('div');
+        msgNode.className = `bot-msg-line ${sender}`;
+        msgNode.textContent = text;
+        botMessagesBox.appendChild(msgNode);
+        
+        // Auto Scroll
+        botMessagesBox.scrollTop = botMessagesBox.scrollHeight;
+    }
+
+    function generateBotReply(userQuery) {
+        const query = userQuery.toLowerCase();
+        
+        // Typing indicator
+        const typingNode = document.createElement('div');
+        typingNode.className = 'bot-msg-line bot';
+        typingNode.textContent = 'Typing...';
+        botMessagesBox.appendChild(typingNode);
+        botMessagesBox.scrollTop = botMessagesBox.scrollHeight;
+
+        setTimeout(() => {
+            // Remove typing indicator
+            typingNode.remove();
+
+            let reply = '';
+            if (query.includes('staffing') || query.includes('recruit')) {
+                reply = "We build resume screening pipelines that parse credentials in 60 seconds, sync ATS databases, and auto-book candidates. Would you like a Free Web Design Sample to see how it works?";
+            } else if (query.includes('law') || query.includes('legal') || query.includes('intake')) {
+                reply = "Our legal chatbot runs conflict checks, pre-qualifies client case details (injury date, case type), and sets calendar bookings instantly. Want us to send you a Custom Audit Checksheet?";
+            } else if (query.includes('sample') || query.includes('free')) {
+                reply = "To claim your Free Sample: Nav to our 'Contact' page, select 'Free Website / Automation Sample' in the checklist, and submit your details. Vikram will follow up in 48 hours!";
+            } else if (query.includes('price') || query.includes('cost')) {
+                reply = "We offer a Starter Setup at $999, Operations Autopilot at $2,499, and fractional partner retainers from $1,500/mo. Check our 'Pricing' tab for full details!";
+            } else {
+                reply = "Thanks for checking in! Nexuslogic specializes in customized WhatsApp agents, AI chatbots, and Make/Zapier workflow integrations. Would you like to schedule a 10-Minute Call or claim a Free Sample?";
+            }
+
+            appendMessage(reply, 'bot');
+        }, 800);
+    }
+
+    function handleChatSend() {
+        const text = botInputField.value.trim();
+        if (text) {
+            appendMessage(text, 'user');
+            botInputField.value = '';
+            generateBotReply(text);
+        }
+    }
+
+    if (botSendBtn && botInputField) {
+        botSendBtn.addEventListener('click', handleChatSend);
+        botInputField.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleChatSend();
+        });
+    }
+
+    // Prompt chips handlers
+    document.querySelectorAll('.prompt-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            const query = chip.textContent;
+            appendMessage(query, 'user');
+            generateBotReply(query);
+        });
+    });
+
+});
