@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    Nexuslogic.in Interaction Scripts
    ========================================================================== */
 
@@ -93,6 +93,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const outHours = document.getElementById('out-hours-saved');
     const outMoney = document.getElementById('out-money-saved');
     const recSetup = document.getElementById('rec-setup');
+
+    // ================= WEBHOOK HELPER =================
+    // Use webhook-test for development; switch to /webhook/nginx for production
+    const WEBHOOK_URL = 'https://api.nexuslogic.in/webhook/nginx';
+
+    /**
+     * Sends a payload to the n8n webhook.
+     * The webhook expects { "message": "..." } and returns { "reply": "..." }.
+     */
+    async function submitToWebhook(payload) {
+        try {
+            console.log('Sending to webhook:', JSON.stringify(payload));
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+            const response = await fetch(WEBHOOK_URL, {
+                method: 'POST',
+                mode: 'cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                signal: controller.signal
+            });
+
+            clearTimeout(timeoutId);
+            console.log('Webhook HTTP status:', response.status);
+            const data = await response.json();
+            console.log('Webhook response data:', data);
+            return data;
+        } catch (error) {
+            console.error('Webhook error details:', error.name, error.message);
+            return null;
+        }
+    }
 
     function calculateSavings() {
         const hourlyRate = parseInt(rateInput.value) || 30;
@@ -190,6 +223,13 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             const email = document.getElementById('check-email').value;
             if (email) {
+                // Send to webhook (fire-and-forget)
+                submitToWebhook({
+                    message: `New checksheet download request. Email: ${email}`,
+                    source: 'checksheet-modal',
+                    email: email
+                });
+
                 checksheetForm.classList.add('hidden');
                 checksheetSuccess.classList.remove('hidden');
             }
@@ -260,7 +300,22 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             
             const name = document.getElementById('form-name').value;
+            const email = document.getElementById('form-email').value;
+            const industry = document.getElementById('form-industry').value;
+            const bottleneck = document.getElementById('form-bottleneck').value;
+            const message = document.getElementById('form-message').value;
             const selectedOffer = document.querySelector('input[name="form-offer"]:checked').value;
+
+            // Send to webhook (fire-and-forget)
+            submitToWebhook({
+                message: `New lead: ${name} (${email}, ${industry}) wants ${selectedOffer}. Bottleneck: ${bottleneck}. Details: ${message || 'N/A'}`,
+                source: 'contact-form',
+                offer: selectedOffer,
+                name: name,
+                email: email,
+                industry: industry,
+                bottleneck: bottleneck
+            });
 
             // Hide form and display success with personalized message
             leadForm.classList.add('hidden');
@@ -435,6 +490,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (bookingFinalForm) {
         bookingFinalForm.addEventListener('submit', (e) => {
             e.preventDefault();
+            
+            const bkName = document.getElementById('bk-name').value;
+            const bkEmail = document.getElementById('bk-email').value;
+            const bkPhone = document.getElementById('bk-phone').value;
+            const slotTime = document.getElementById('conf-slot-time').textContent;
+            const slotDate = document.getElementById('conf-slot-date').textContent;
+
+            // Send to webhook (fire-and-forget)
+            submitToWebhook({
+                message: `Booking confirmed: ${bkName} (${bkEmail}, ${bkPhone}) for ${slotDate} at ${slotTime}`,
+                source: 'booking-modal',
+                name: bkName,
+                email: bkEmail,
+                phone: bkPhone,
+                slot_date: slotDate,
+                slot_time: slotTime
+            });
+
             bookingFinalForm.classList.add('hidden');
             bookingSuccessBox.classList.remove('hidden');
         });
@@ -494,43 +567,70 @@ document.addEventListener('DOMContentLoaded', () => {
         botMessagesBox.scrollTop = botMessagesBox.scrollHeight;
     }
 
-    function generateBotReply(userQuery) {
-        const query = userQuery.toLowerCase();
-        
+    async function generateBotReply(userQuery) {
         // Typing indicator
         const typingNode = document.createElement('div');
         typingNode.className = 'bot-msg-line bot';
-        typingNode.textContent = 'Typing...';
+        typingNode.textContent = 'Nexus AI is thinking...';
         botMessagesBox.appendChild(typingNode);
         botMessagesBox.scrollTop = botMessagesBox.scrollHeight;
 
-        setTimeout(() => {
-            // Remove typing indicator
-            typingNode.remove();
+        // Send user message to n8n AI Agent via webhook
+        const response = await submitToWebhook({
+            message: userQuery,
+            source: 'chatbot'
+        });
 
-            let reply = '';
-            if (query.includes('staffing') || query.includes('recruit')) {
-                reply = "We build resume screening pipelines that parse credentials in 60 seconds, sync ATS databases, and auto-book candidates. Would you like a Free Web Design Sample to see how it works?";
-            } else if (query.includes('law') || query.includes('legal') || query.includes('intake')) {
-                reply = "Our legal chatbot runs conflict checks, pre-qualifies client case details (injury date, case type), and sets calendar bookings instantly. Want us to send you a Custom Audit Checksheet?";
-            } else if (query.includes('sample') || query.includes('free')) {
-                reply = "To claim your Free Sample: Nav to our 'Contact' page, select 'Free Website / Automation Sample' in the checklist, and submit your details. Vikram will follow up in 48 hours!";
-            } else if (query.includes('price') || query.includes('cost')) {
-                reply = "We offer a Starter Setup at $999, Operations Autopilot at $2,499, and fractional partner retainers from $1,500/mo. Check our 'Pricing' tab for full details!";
-            } else {
-                reply = "Thanks for checking in! Nexuslogic specializes in customized WhatsApp agents, AI chatbots, and Make/Zapier workflow integrations. Would you like to schedule a 10-Minute Call or claim a Free Sample?";
+        // Remove typing indicator
+        typingNode.remove();
+
+        // Extract the AI reply from the webhook response
+        // Try common response field names from n8n AI Agent
+        let reply = null;
+
+        if (response) {
+            if (response.reply) {
+                reply = response.reply;
+            } else if (response.output) {
+                reply = response.output;
+            } else if (response.response) {
+                reply = response.response;
+            } else if (response.text) {
+                reply = response.text;
+            } else if (response.message) {
+                reply = response.message;
+            } else if (typeof response === 'string') {
+                reply = response;
             }
+        }
 
+        if (reply) {
             appendMessage(reply, 'bot');
-        }, 800);
+        } else {
+            // Fallback: use mock data if webhook fails
+            const query = userQuery.toLowerCase();
+            let fallback = '';
+            if (query.includes('staffing') || query.includes('recruit')) {
+                fallback = 'We build resume screening pipelines that parse credentials in 60 seconds, sync ATS databases, and auto-book candidates. Would you like a Free Web Design Sample to see how it works?';
+            } else if (query.includes('law') || query.includes('legal') || query.includes('intake')) {
+                fallback = 'Our legal chatbot runs conflict checks, pre-qualifies client case details (injury date, case type), and sets calendar bookings instantly. Want us to send you a Custom Audit Checksheet?';
+            } else if (query.includes('sample') || query.includes('free')) {
+                fallback = 'To claim your Free Sample: Nav to our Contact page, select Free Website / Automation Sample in the checklist, and submit your details. Vikram will follow up in 48 hours!';
+            } else if (query.includes('price') || query.includes('cost')) {
+                fallback = 'We offer a Starter Setup at $999, Operations Autopilot at $2,499, and fractional partner retainers from $1,500/mo. Check our Pricing tab for full details!';
+            } else {
+                fallback = 'Thanks for checking in! Nexuslogic specializes in customized WhatsApp agents, AI chatbots, and Make/Zapier workflow integrations. Would you like to schedule a 10-Minute Call or claim a Free Sample?';
+            }
+            appendMessage(fallback, 'bot');
+        }
     }
 
-    function handleChatSend() {
+    async function handleChatSend() {
         const text = botInputField.value.trim();
         if (text) {
             appendMessage(text, 'user');
             botInputField.value = '';
-            generateBotReply(text);
+            await generateBotReply(text);
         }
     }
 
@@ -543,10 +643,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Prompt chips handlers
     document.querySelectorAll('.prompt-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
+        chip.addEventListener('click', async () => {
             const query = chip.textContent;
             appendMessage(query, 'user');
-            generateBotReply(query);
+            await generateBotReply(query);
         });
     });
 
