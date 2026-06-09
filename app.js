@@ -94,6 +94,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const outMoney = document.getElementById('out-money-saved');
     const recSetup = document.getElementById('rec-setup');
 
+    // ================= SESSION ID GENERATOR =================
+    /**
+     * Generates a fresh unique session ID per page load using sessionStorage.
+     * sessionStorage is automatically cleared when the tab is closed,
+     * so each new visit gets a brand-new ID. This ensures the n8n AI Agent
+     * does not carry over stale memory from previous chat sessions.
+     */
+    let chatSessionId = null;
+    function getChatSessionId() {
+        if (!chatSessionId) {
+            // Remove any stale ID first, then create a fresh one
+            sessionStorage.removeItem('chat_session_id');
+            chatSessionId = 'chat_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
+            sessionStorage.setItem('chat_session_id', chatSessionId);
+        }
+        return chatSessionId;
+    }
+    // Initialize immediately so the ID is locked in on page load
+    getChatSessionId();
+
     // ================= WEBHOOK HELPER =================
     // Use webhook-test for development; switch to /webhook/nginx for production
     const WEBHOOK_URL = 'https://api.nexuslogic.in/webhook/nginx';
@@ -578,7 +598,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Send user message to n8n AI Agent via webhook
         const response = await submitToWebhook({
             message: userQuery,
-            source: 'chatbot'
+            source: 'chatbot',
+            sessionId: getChatSessionId()
         });
 
         // Remove typing indicator
