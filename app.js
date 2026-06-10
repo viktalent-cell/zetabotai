@@ -265,10 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
             navigateToPage('contact');
 
             // Pre-fill selection based on context
-            const offerRadio = document.getElementById('offer-sample');
-            if (offerRadio) offerRadio.checked = true;
-
-            const serviceText = btn.getAttribute('data-service');
+                        const serviceText = btn.getAttribute('data-service');
             const industrySelect = document.getElementById('form-industry');
             const bottleneckSelect = document.getElementById('form-bottleneck');
 
@@ -283,160 +280,239 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Scroll to Form
-            const formBox = document.querySelector('.contact-card-box');
+            const formBox = document.querySelector('.booking-form-col');
             if (formBox) {
                 formBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
         });
     });
 
-    // Book Audit triggers Contact/Scheduler redirection
-    document.querySelectorAll('.btn-book-trigger').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            navigateToPage('contact');
-            
-            // Pre-fill radio
-            const callRadio = document.getElementById('offer-call');
-            if (callRadio) callRadio.checked = true;
-
-            // Scroll to Scheduler
-            const schedulerBox = document.querySelector('.scheduler-card-box');
-            if (schedulerBox) {
-                schedulerBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-        });
-    });
-
-
-    // ================= CONTACT FORM LEAD SUBMISSION =================
+    // ================= MERGED BOOKING FORM + AI CHAT =================
     const leadForm = document.getElementById('lead-capture-form');
-    const formSuccess = document.getElementById('form-success-state');
-    const resetFormBtn = document.getElementById('btn-reset-form');
+    const aiChatBox = document.getElementById('ai-chat-box');
+    const aiChatMessages = document.getElementById('ai-chat-messages');
+    const aiChatInput = document.getElementById('ai-chat-input');
+    const aiChatSend = document.getElementById('ai-chat-send');
+    const aiChatLoading = document.getElementById('ai-chat-loading');
+    const bookingSuccessBox = document.getElementById('booking-success-box');
     const successMsgText = document.getElementById('success-message-text');
+    const btnResetBooking = document.getElementById('btn-reset-booking');
+    const btnStartAiChat = document.getElementById('btn-start-ai-chat');
 
+    // Session ID for the AI booking agent
+    let bookingSessionId = 'booking_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
+    let bookingName = '';
+    let bookingEmail = '';
+
+    function appendAiMessage(text, sender) {
+        const msgNode = document.createElement('div');
+        msgNode.className = 'ai-msg ai-' + sender;
+        msgNode.textContent = text;
+        aiChatMessages.appendChild(msgNode);
+        aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+    }
+
+    function showAiLoading(show) {
+        if (show) {
+            aiChatLoading.classList.remove('hidden');
+            aiChatInput.disabled = true;
+            aiChatSend.disabled = true;
+        } else {
+            aiChatLoading.classList.add('hidden');
+            aiChatInput.disabled = false;
+            aiChatSend.disabled = false;
+            aiChatInput.focus();
+        }
+    }
+
+    async function sendToAiBookingAgent(userMessage) {
+        showAiLoading(true);
+
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+            const response = await fetch(APP_CONFIG.getWebhook('aiCallBooking'), {
+                method: 'POST',
+                mode: 'cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: userMessage,
+                    source: 'ai-booking-chat',
+                    sessionId: bookingSessionId,
+                    name: bookingName,
+                    email: bookingEmail,
+                    industry: document.getElementById('form-industry').value,
+                    bottleneck: document.getElementById('form-bottleneck').value
+                }),
+                signal: controller.signal
+            });
+
+            clearTimeout(timeoutId);
+            const data = await response.json();
+
+            let reply = null;
+            if (data) {
+                if (data.reply) reply = data.reply;
+                else if (data.output) reply = data.output;
+                else if (data.response) reply = data.response;
+                else if (data.text) reply = data.text;
+                else if (data.message) reply = data.message;
+                else if (typeof data === 'string') reply = data;
+            }
+
+            if (reply) {
+                appendAiMessage(reply, 'bot');
+                // If the reply contains booking confirmation keywords, show success
+                if (reply.toLowerCase().includes('confirmed') || reply.toLowerCase().includes('scheduled')) {
+                    // Optional: show success state after AI confirms
+                }
+            } else {
+                appendAiMessage('Sorry, I encountered an error. Please try again or email us directly.', 'bot');
+            }
+        } catch (error) {
+            console.error('AI Booking Agent error:', error);
+            appendAiMessage('Connection issue. Please try again in a moment.', 'bot');
+        } finally {
+            showAiLoading(false);
+        }
+    }
+
+    // Handle form submission: send data to AI chat webhook, show chat box
     if (leadForm) {
         leadForm.addEventListener('submit', (e) => {
             e.preventDefault();
             
-            const name = document.getElementById('form-name').value;
-            const email = document.getElementById('form-email').value;
-            const industry = document.getElementById('form-industry').value;
-            const bottleneck = document.getElementById('form-bottleneck').value;
-            const message = document.getElementById('form-message').value;
-            const selectedOffer = document.querySelector('input[name="form-offer"]:checked').value;
-
-            // Send to webhook (fire-and-forget)
-            submitToWebhook({
-                message: `New lead: ${name} (${email}, ${industry}) wants ${selectedOffer}. Bottleneck: ${bottleneck}. Details: ${message || 'N/A'}`,
-                source: 'contact-form',
-                offer: selectedOffer,
-                name: name,
-                email: email,
-                industry: industry,
-                bottleneck: bottleneck
-            });
-
-            // Hide form and display success with personalized message
-            leadForm.classList.add('hidden');
-            formSuccess.classList.remove('hidden');
-
-            if (selectedOffer === 'sample') {
-                successMsgText.textContent = `Thank you, ${name}! Vikram will design your free web design / automation mockup and email you a secure preview link within 48 hours.`;
-            } else if (selectedOffer === 'checksheet') {
-                successMsgText.textContent = `Thank you, ${name}! We have sent the Custom AI Feasibility Checksheet PDF directly to your business inbox.`;
-            } else {
-                successMsgText.textContent = `Thank you, ${name}! Your 10-Minute Audit Call has been logged. Please lock in a slot on the calendar widget next to this form to secure your appointment.`;
+            const name = document.getElementById('form-name').value.trim();
+            const email = document.getElementById('form-email').value.trim();
+            
+            if (!name || !email) {
+                alert('Please fill in your Full Name and Business Email to continue.');
+                return;
             }
+
+            bookingName = name;
+            bookingEmail = email;
+
+            // Hide form, show AI chat box
+            leadForm.classList.add('hidden');
+            aiChatBox.classList.remove('hidden');
+            bookingSuccessBox.classList.add('hidden');
+
+            // Send initial intro to AI booking agent
+            const msg = 'Hello, I am ' + name + ' from ' + document.getElementById('form-industry').value + 
+                        '. My main bottleneck is ' + document.getElementById('form-bottleneck').value + 
+                        '. I want to schedule a 10-minute audit call.';
+            
+            appendAiMessage(msg, 'user');
+
+            // Send to webhook
+            sendToAiBookingAgent(msg);
         });
     }
 
-    if (resetFormBtn) {
-        resetFormBtn.addEventListener('click', () => {
+    // Handle AI chat send
+    async function handleAiChatSend() {
+        const text = aiChatInput.value.trim();
+        if (!text) return;
+
+        appendAiMessage(text, 'user');
+        aiChatInput.value = '';
+        await sendToAiBookingAgent(text);
+    }
+
+    if (aiChatSend && aiChatInput) {
+        aiChatSend.addEventListener('click', handleAiChatSend);
+        aiChatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleAiChatSend();
+        });
+    }
+
+    // Reset booking
+    if (btnResetBooking) {
+        btnResetBooking.addEventListener('click', () => {
             leadForm.reset();
             leadForm.classList.remove('hidden');
-            formSuccess.classList.add('hidden');
+            aiChatBox.classList.add('hidden');
+            bookingSuccessBox.classList.add('hidden');
+            aiChatMessages.innerHTML = '<div class="ai-msg ai-bot">Hello! I can help you schedule a 10-minute audit call with Vik. Please let me know your preferred date and time, and I will check availability.</div>';
+            bookingSessionId = 'booking_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
+            bookingName = '';
+            bookingEmail = '';
         });
     }
 
+    // Update sample triggers (remove old radio logic, just navigate)
+    document.querySelectorAll('.btn-sample-trigger').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigateToPage('contact');
 
-    // ================= CALENDLY/TIDYCAL INTERACTIVE CALENDAR =================
+            const serviceText = btn.getAttribute('data-service');
+            const bottleneckSelect = document.getElementById('form-bottleneck');
+            if (serviceText && bottleneckSelect) {
+                if (serviceText.includes('WhatsApp')) bottleneckSelect.value = 'Scheduling';
+                else if (serviceText.includes('Chatbots')) bottleneckSelect.value = 'Chatbots';
+                else if (serviceText.includes('Workflow')) bottleneckSelect.value = 'Workflows';
+            }
+
+            const formBox = document.querySelector('.booking-form-col');
+            if (formBox) formBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    });
+
+    // Book triggers
+    document.querySelectorAll('.btn-book-trigger').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigateToPage('contact');
+            const formBox = document.querySelector('.booking-form-col');
+            if (formBox) formBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    });
+
+        // ================= CALENDAR (simplified - date picker only) =================
     const calDaysContainer = document.getElementById('cal-days-container');
     const calMonthYear = document.getElementById('cal-month-year');
     const calPrev = document.getElementById('cal-prev');
     const calNext = document.getElementById('cal-next');
-    const timeSlotsContainer = document.getElementById('time-slots-container');
-    const selectedDateLbl = document.getElementById('selected-date-lbl');
-
-    const modalBooking = document.getElementById('modal-booking-confirm');
-    const bookingClose = document.getElementById('booking-modal-close');
-    const bookingFinalForm = document.getElementById('booking-final-form');
-    const bookingSuccessBox = document.getElementById('booking-success');
-    const confTime = document.getElementById('conf-slot-time');
-    const confDate = document.getElementById('conf-slot-date');
 
     let currentYear = 2026;
-    let currentMonth = 5; // June (0-indexed represents Jan, so 5 represents June)
-    let selectedDateString = '';
+    let currentMonth = 5; // June
 
     const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     
     function renderCalendar() {
         if (!calDaysContainer) return;
         calDaysContainer.innerHTML = '';
-        calMonthYear.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+        calMonthYear.textContent = monthNames[currentMonth] + ' ' + currentYear;
 
-        // Get first day of the month
-        // Days of week: 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
         const firstDay = new Date(currentYear, currentMonth, 1).getDay();
         const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
 
-        // We only render Weekdays (Mon-Fri) for business bookings.
-        // Therefore, let's adjust grid outputs.
-        // We will output days. Empty placeholders for previous month offsets.
-        
-        // Let's create calendar structure. We want 5 columns (Mon, Tue, Wed, Thu, Fri).
-        // Let's loop dates and inject only if it is a weekday.
-        
-        let startDay = new Date(currentYear, currentMonth, 1);
-        
-        // Find starting padding
-        // If 1st is Mon (1) -> 0 padding
-        // If 1st is Tue (2) -> 1 padding
-        // If 1st is Wed (3) -> 2 padding
-        // If 1st is Thu (4) -> 3 padding
-        // If 1st is Fri (5) -> 4 padding
-        // If 1st is Sat (6) or Sun (0) -> we skip to Monday padding rules
-        let firstDayOfWeek = startDay.getDay();
+        // Calculate padding for Mon-Fri grid
         let paddingDays = 0;
-        if (firstDayOfWeek >= 1 && firstDayOfWeek <= 5) {
-            paddingDays = firstDayOfWeek - 1;
-        } else if (firstDayOfWeek === 6) { // Sat
-            paddingDays = 0; // starts next Monday
-        } else if (firstDayOfWeek === 0) { // Sun
-            paddingDays = 0; // starts next Monday
+        if (firstDay >= 1 && firstDay <= 5) {
+            paddingDays = firstDay - 1;
         }
 
-        // Add padding
         for (let i = 0; i < paddingDays; i++) {
             const emptyNode = document.createElement('div');
             emptyNode.className = 'cal-day empty';
             calDaysContainer.appendChild(emptyNode);
         }
 
-        // Add actual calendar days
         for (let day = 1; day <= daysInMonth; day++) {
             const checkDate = new Date(currentYear, currentMonth, day);
             const dayOfWeek = checkDate.getDay();
 
-            // Only append if Mon-Fri (1-5)
             if (dayOfWeek >= 1 && dayOfWeek <= 5) {
                 const dayNode = document.createElement('div');
                 dayNode.className = 'cal-day active-day';
                 dayNode.textContent = day;
                 dayNode.setAttribute('data-day', day);
 
-                // Add past day check
+                // Disable past days
                 if (currentYear === 2026 && currentMonth === 5 && day < 5) {
                     dayNode.classList.add('disabled');
                     dayNode.classList.remove('active-day');
@@ -444,16 +520,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 dayNode.addEventListener('click', () => {
                     if (dayNode.classList.contains('disabled')) return;
-
-                    // Clear previous selection
                     document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('selected-day'));
                     dayNode.classList.add('selected-day');
-
-                    // Show timeslots
-                    const displayDay = `${monthNames[currentMonth]} ${day}`;
-                    selectedDateString = displayDay;
-                    selectedDateLbl.textContent = displayDay;
-                    timeSlotsContainer.classList.remove('hidden');
                 });
 
                 calDaysContainer.appendChild(dayNode);
@@ -464,11 +532,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (calPrev) {
         calPrev.addEventListener('click', () => {
             currentMonth--;
-            if (currentMonth < 0) {
-                currentMonth = 11;
-                currentYear--;
-            }
-            timeSlotsContainer.classList.add('hidden');
+            if (currentMonth < 0) { currentMonth = 11; currentYear--; }
             renderCalendar();
         });
     }
@@ -476,65 +540,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (calNext) {
         calNext.addEventListener('click', () => {
             currentMonth++;
-            if (currentMonth > 11) {
-                currentMonth = 0;
-                currentYear++;
-            }
-            timeSlotsContainer.classList.add('hidden');
+            if (currentMonth > 11) { currentMonth = 0; currentYear++; }
             renderCalendar();
         });
     }
 
-    // Initialize Calendar
-    renderCalendar();
-
-    // Time Slot Select triggers confirmation modal
-    document.querySelectorAll('.time-slot-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const time = btn.textContent;
-            confTime.textContent = time;
-            confDate.textContent = selectedDateString || "Selected Date";
-
-            modalBooking.classList.remove('hidden');
-            bookingFinalForm.classList.remove('hidden');
-            bookingSuccessBox.classList.add('hidden');
-        });
-    });
-
-    if (bookingClose) {
-        bookingClose.addEventListener('click', () => {
-            modalBooking.classList.add('hidden');
-        });
-    }
-
-    if (bookingFinalForm) {
-        bookingFinalForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            
-            const bkName = document.getElementById('bk-name').value;
-            const bkEmail = document.getElementById('bk-email').value;
-            const bkPhone = document.getElementById('bk-phone').value;
-            const slotTime = document.getElementById('conf-slot-time').textContent;
-            const slotDate = document.getElementById('conf-slot-date').textContent;
-
-            // Send to webhook (fire-and-forget)
-            submitToWebhook({
-                message: `Booking confirmed: ${bkName} (${bkEmail}, ${bkPhone}) for ${slotDate} at ${slotTime}`,
-                source: 'booking-modal',
-                name: bkName,
-                email: bkEmail,
-                phone: bkPhone,
-                slot_date: slotDate,
-                slot_time: slotTime
-            });
-
-            bookingFinalForm.classList.add('hidden');
-            bookingSuccessBox.classList.remove('hidden');
-        });
-    }
-
-
-    // ================= WHATSAPP POPUP TOGGLE =================
+    renderCalendar();// ================= WHATSAPP POPUP TOGGLE =================
     const waBubble = document.getElementById('wa-bubble');
     const waPopup = document.getElementById('wa-popup');
     const waPopupClose = document.getElementById('wa-popup-close');

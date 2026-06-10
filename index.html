@@ -43,7 +43,7 @@
                     <li><a href="#" class="nav-link" data-page="pricing">Pricing</a></li>
                     <li><a href="#" class="nav-link" data-page="about">About Me</a></li>
                     <li><a href="#" class="nav-link" data-page="blog">Blog</a></li>
-                    <li><a href="#" class="nav-link btn-nav" data-page="contact">Book 10-Min Audit</a></li>
+                    <li><a href="#" class="nav-link btn-nav" data-page="contact">Book a Call Now</a></li>
                 </ul>
             </nav>
         </div>
@@ -650,119 +650,103 @@
                     <p class="section-desc-center">Choose your preferred next step to work with Nexuslogic.in. Request a sample, get the PDF checksheet, or schedule a quick audit call.</p>
                 </div>
 
-                <div class="contact-layout grid-2col">
-                    <!-- Left: Form -->
-                    <div class="contact-card-box">
-                        <h3>Send a Message</h3>
-                        <form id="lead-capture-form" class="contact-form">
-                            <div class="form-group">
-                                <label for="form-name">Full Name *</label>
-                                <input type="text" id="form-name" required placeholder="John Doe">
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="form-email">Business Email *</label>
-                                <input type="email" id="form-email" required placeholder="john@company.com">
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="form-industry">Target Industry</label>
-                                <select id="form-industry">
-                                    <option value="Staffing">Staffing & Recruitment</option>
-                                    <option value="Law">Law Firms</option>
-                                    <option value="Ecommerce">E-commerce / Retail</option>
-                                    <option value="RealEstate">Real Estate</option>
-                                    <option value="ProfessionalServices">Professional Services</option>
-                                    <option value="Other">Other SMB</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="form-bottleneck">What is your biggest manual bottleneck?</label>
-                                <select id="form-bottleneck">
-                                    <option value="Screening">Resumes / Candidate screening</option>
-                                    <option value="Intake">Client intake & paperwork</option>
-                                    <option value="Scheduling">Calendar scheduling & reminders</option>
-                                    <option value="Chatbots">Website FAQs / Chatbots</option>
-                                    <option value="Workflows">Connecting apps / Data entry</option>
-                                    <option value="Other">Other Bottleneck</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label>What would you like to receive? *</label>
-                                <div class="radio-group">
-                                    <label class="radio-container">
-                                        <input type="radio" name="form-offer" value="sample" checked id="offer-sample">
-                                        <span class="checkmark"></span>
-                                        <span>Free Website / Automation Sample</span>
-                                    </label>
-                                    <label class="radio-container">
-                                        <input type="radio" name="form-offer" value="checksheet" id="offer-checksheet">
-                                        <span class="checkmark"></span>
-                                        <span>Custom AI Audit Checksheet (PDF)</span>
-                                    </label>
-                                    <label class="radio-container">
-                                        <input type="radio" name="form-offer" value="call" id="offer-call">
-                                        <span class="checkmark"></span>
-                                        <span>10-Minute Automation Audit Call</span>
-                                    </label>
+                <!-- Merged Booking Widget: Form + AI Chat Calendar -->
+                <div class="merged-booking">
+                    <!-- LEFT: Form Column -->
+                    <div class="booking-form-col">
+                        <div class="booking-card-box">
+                            <h3>Book a Free Audit Call</h3>
+                            <p class="booking-subtitle">Enter your details below, then chat with our AI to pick your preferred date & time.</p>
+                            <form id="lead-capture-form" class="contact-form">
+                                <div class="form-group">
+                                    <label for="form-name">Full Name *</label>
+                                    <input type="text" id="form-name" required placeholder="John Doe">
                                 </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="form-message">Describe your manual operations (optional)</label>
-                                <textarea id="form-message" rows="4" placeholder="Tell us about the spreadsheets, files, or processes you want to automate..."></textarea>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary w-100">Submit Request</button>
-                        </form>
-
-                        <!-- Success State Container -->
-                        <div id="form-success-state" class="success-state hidden">
-                            <div class="success-icon">✓</div>
-                            <h3>Thank You!</h3>
-                            <p id="success-message-text">Your request has been received. Vikram will follow up with your customized sample assets within 48 hours.</p>
-                            <button class="btn btn-secondary" id="btn-reset-form">Send Another Message</button>
+                                <div class="form-group">
+                                    <label for="form-email">Business Email *</label>
+                                    <input type="email" id="form-email" required placeholder="john@company.com">
+                                </div>
+                                <div class="form-group">
+                                    <label for="form-industry">Industry</label>
+                                    <select id="form-industry">
+                                        <option value="Staffing">Staffing & Recruitment</option>
+                                        <option value="Law">Law Firms</option>
+                                        <option value="Ecommerce">E-commerce / Retail</option>
+                                        <option value="RealEstate">Real Estate</option>
+                                        <option value="ProfessionalServices">Professional Services</option>
+                                        <option value="Other">Other SMB</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="form-bottleneck">What is your biggest manual bottleneck?</label>
+                                    <select id="form-bottleneck">
+                                        <option value="Screening">Resumes / Candidate screening</option>
+                                        <option value="Intake">Client intake & paperwork</option>
+                                        <option value="Scheduling">Calendar scheduling & reminders</option>
+                                        <option value="Chatbots">Website FAQs / Chatbots</option>
+                                        <option value="Workflows">Connecting apps / Data entry</option>
+                                        <option value="Other">Other Bottleneck</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100" id="btn-start-ai-chat">Start AI Booking Chat</button>
+                            </form>
                         </div>
                     </div>
 
-                    <!-- Right: Call scheduler mock & alternative CTAs -->
-                    <div class="scheduler-card-box">
-                        <h3>Book a 10-Minute Audit Call</h3>
-                        <p class="scheduler-desc">Select a date and time slot below to lock in a consultation with Vikram. We will analyze your workflows—no pressure sales pitch.</p>
-                        
-                        <!-- Calendly Simulation Widget -->
-                        <div class="calendar-widget">
-                            <div class="cal-header">
-                                <span id="cal-month-year">June 2026</span>
-                                <div class="cal-nav">
-                                    <span id="cal-prev" class="cal-arrow">◀</span>
-                                    <span id="cal-next" class="cal-arrow">▶</span>
-                                </div>
-                            </div>
-                            <div class="cal-weekdays">
-                                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span>
-                            </div>
-                            <div class="cal-days" id="cal-days-container">
-                                <!-- Days injected by JS -->
-                            </div>
-                            
-                            <!-- Timeslot list wrapper -->
-                            <div class="time-slots-wrapper hidden" id="time-slots-container">
-                                <h4>Available Slots for <span id="selected-date-lbl">June 8</span>:</h4>
-                                <div class="slots-grid">
-                                    <button class="time-slot-btn">10:00 AM</button>
-                                    <button class="time-slot-btn">11:30 AM</button>
-                                    <button class="time-slot-btn">02:00 PM</button>
-                                    <button class="time-slot-btn">04:30 PM</button>
-                                </div>
-                            </div>
-                        </div>
+                    <!-- RIGHT: Calendar + AI Chat Column -->
+                    <div class="booking-calendar-col">
+                        <div class="booking-card-box">
+                            <h3>Pick a Date</h3>
+                            <p class="booking-subtitle">Select a date to begin chatting with the AI scheduler.</p>
 
-                        <div class="local-seo-box" style="margin-top: 30px;">
-                            <h4>📍 Service Locations & Hosting</h4>
-                            <p><strong>Nexuslogic.in</strong> serves clients globally, with key target regions. Powered by high-speed server instances deployed on <strong>Hostinger Web Hosting</strong>.</p>
+                            <!-- Calendar Widget (preserved, but no time-slot grid) -->
+                            <div class="calendar-widget">
+                                <div class="cal-header">
+                                    <span id="cal-month-year">June 2026</span>
+                                    <div class="cal-nav">
+                                        <span id="cal-prev" class="cal-arrow">&#9664;</span>
+                                        <span id="cal-next" class="cal-arrow">&#9654;</span>
+                                    </div>
+                                </div>
+                                <div class="cal-weekdays">
+                                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span>
+                                </div>
+                                <div class="cal-days" id="cal-days-container">
+                                    <!-- Days injected by JS -->
+                                </div>
+                            </div>
+
+                            <!-- AI Chat Box (replaces the old time-slot grid) -->
+                            <div class="ai-chat-box hidden" id="ai-chat-box">
+                                <div class="ai-chat-header">
+                                    <div class="bot-pulse-dot"></div>
+                                    <span>How may I help you</span>
+                                </div>
+                                <div class="ai-chat-messages" id="ai-chat-messages">
+                                    <div class="ai-msg ai-bot">
+                                        Hello! I can help you schedule a 10-minute audit call with Vik. Please let me know your preferred date and time, and I'll check availability.
+                                    </div>
+                                </div>
+                                <div class="ai-chat-input">
+                                    <input type="text" id="ai-chat-input" placeholder="Type your reply..." autocomplete="off">
+                                    <button id="ai-chat-send">&#10140;</button>
+                                </div>
+                                <div class="ai-chat-loading hidden" id="ai-chat-loading">
+                                    <span class="loading-dot"></span>
+                                    <span class="loading-dot"></span>
+                                    <span class="loading-dot"></span>
+                                </div>
+                            </div>
+
+                            <!-- Success State (shown after booking is confirmed via AI) -->
+                            <div class="booking-success-box hidden" id="booking-success-box">
+                                <div class="success-state">
+                                    <div class="success-icon">&#10003;</div>
+                                    <h3>Call Scheduled!</h3>
+                                    <p id="success-message-text">Your audit call has been booked. Vik will send a calendar invite to your email shortly.</p>
+                                    <button class="btn btn-secondary" id="btn-reset-booking">Book Another Call</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -816,7 +800,7 @@
             <div class="wa-popup-header">
                 <span class="wa-popup-avatar">👨‍💻</span>
                 <div class="wa-popup-title-box">
-                    <strong>Vikram | Nexuslogic</strong>
+                    <strong>Vik | Nexuslogic</strong>
                     <span>Replies in 5 mins</span>
                 </div>
                 <span class="wa-popup-close" id="wa-popup-close">×</span>
@@ -849,7 +833,11 @@
                 <span class="bot-win-close" id="bot-win-close">×</span>
             </div>
             
-            <div class="bot-win-messages" id="bot-messages-box">
+            <div class="bot-how-header">
+                            <div class="bot-pulse-dot"></div>
+                            <span>How may I help you</span>
+                        </div>
+                        <div class="bot-win-messages" id="bot-messages-box">
                 <div class="bot-msg-line bot">
                     Hello! I'm the Nexus AI assistant. Click one of the questions below or type one to see how I handle client qualification.
                 </div>
@@ -891,38 +879,10 @@
         </div>
     </div>
 
-    <!-- Call Scheduling Confirmation Modal -->
-    <div class="modal-overlay hidden" id="modal-booking-confirm">
-        <div class="modal-card">
-            <span class="modal-close" id="booking-modal-close">×</span>
-            <div class="modal-header text-center">
-                <h2>Confirm Your Audit Call</h2>
-                <p>You selected <strong id="conf-slot-time">10:00 AM</strong> on <strong id="conf-slot-date">June 8</strong>. Please provide your contact details to complete the booking.</p>
-            </div>
-            <form id="booking-final-form" class="modal-form">
-                <div class="form-group">
-                    <label for="bk-name">Full Name *</label>
-                    <input type="text" id="bk-name" required placeholder="John Doe">
-                </div>
-                <div class="form-group">
-                    <label for="bk-email">Business Email *</label>
-                    <input type="email" id="bk-email" required placeholder="name@company.com">
-                </div>
-                <div class="form-group">
-                    <label for="bk-phone">Phone Number *</label>
-                    <input type="tel" id="bk-phone" required placeholder="+1 555-019-2834">
-                </div>
-                <button type="submit" class="btn btn-primary w-100">Confirm Booking</button>
-            </form>
-            <div id="booking-success" class="modal-success hidden text-center">
-                <div class="success-icon">✓</div>
-                <h3>Call Scheduled!</h3>
-                <p>We've sent a calendar invite to your email. Vikram looks forward to speaking with you.</p>
-            </div>
-        </div>
-    </div>
+
 
     <!-- JS Scripts -->
+    <script src="config.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
