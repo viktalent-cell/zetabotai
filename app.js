@@ -114,9 +114,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize immediately so the ID is locked in on page load
     getChatSessionId();
 
-    // ================= WEBHOOK HELPER =================
-    // Use webhook-test for development; switch to /webhook/nginx for production
-    const WEBHOOK_URL = 'https://api.nexuslogic.in/webhook/nginx';
+        // ================= WEBHOOK HELPER =================
+    // Uses APP_CONFIG so it respects the current environment (development / production)
+    const WEBHOOK_URL = APP_CONFIG.getWebhook('nexusAssistant');
+    console.log('[WEBHOOK_HELPER] nexusAssistant URL:', WEBHOOK_URL);
 
     /**
      * Sends a payload to the n8n webhook.
@@ -256,39 +257,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Get Free Sample Triggers (Redirects to Contact Form with fields pre-selected)
+        // Get Free Sample Triggers (Redirects to Contact page)
     document.querySelectorAll('.btn-sample-trigger').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
-            
-            // Navigate to Contact tab
             navigateToPage('contact');
 
-            // Pre-fill selection based on context
-                        const serviceText = btn.getAttribute('data-service');
-            const industrySelect = document.getElementById('form-industry');
-            const bottleneckSelect = document.getElementById('form-bottleneck');
-
-            if (serviceText && bottleneckSelect) {
-                if (serviceText.includes('WhatsApp')) {
-                    bottleneckSelect.value = 'Scheduling';
-                } else if (serviceText.includes('Chatbots')) {
-                    bottleneckSelect.value = 'Chatbots';
-                } else if (serviceText.includes('Workflow')) {
-                    bottleneckSelect.value = 'Workflows';
-                }
-            }
-
-            // Scroll to Form
-            const formBox = document.querySelector('.booking-form-col');
-            if (formBox) {
-                formBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const bookingWidget = document.querySelector('.booking-widget-single');
+            if (bookingWidget) {
+                bookingWidget.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
         });
     });
 
-    // ================= MERGED BOOKING FORM + AI CHAT =================
-    const leadForm = document.getElementById('lead-capture-form');
+        // ================= AI BOOKING CHAT (no form — AI collects all details) =================
     const aiChatBox = document.getElementById('ai-chat-box');
     const aiChatMessages = document.getElementById('ai-chat-messages');
     const aiChatInput = document.getElementById('ai-chat-input');
@@ -297,12 +279,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const bookingSuccessBox = document.getElementById('booking-success-box');
     const successMsgText = document.getElementById('success-message-text');
     const btnResetBooking = document.getElementById('btn-reset-booking');
-    const btnStartAiChat = document.getElementById('btn-start-ai-chat');
 
     // Session ID for the AI booking agent
     let bookingSessionId = 'booking_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
-    let bookingName = '';
-    let bookingEmail = '';
 
     function appendAiMessage(text, sender) {
         const msgNode = document.createElement('div');
@@ -326,30 +305,38 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function sendToAiBookingAgent(userMessage) {
+        const webhookUrl = APP_CONFIG.getWebhook('aiCallBooking');
+        console.log('[sendToAiBookingAgent] Using webhook URL:', webhookUrl);
+        console.log('[sendToAiBookingAgent] Current MODE:', APP_CONFIG.mode);
+
         showAiLoading(true);
 
         try {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 20000);
 
-            const response = await fetch(APP_CONFIG.getWebhook('aiCallBooking'), {
+            const payload = {
+                message: userMessage,
+                source: 'ai-booking-chat',
+                sessionId: bookingSessionId
+            };
+            console.log('[sendToAiBookingAgent] Sending payload:', JSON.stringify(payload, null, 2));
+
+            const response = await fetch(webhookUrl, {
                 method: 'POST',
                 mode: 'cors',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    message: userMessage,
-                    source: 'ai-booking-chat',
-                    sessionId: bookingSessionId,
-                    name: bookingName,
-                    email: bookingEmail,
-                    industry: document.getElementById('form-industry').value,
-                    bottleneck: document.getElementById('form-bottleneck').value
-                }),
+                body: JSON.stringify(payload),
                 signal: controller.signal
             });
 
             clearTimeout(timeoutId);
+
+            console.log('[sendToAiBookingAgent] HTTP response status:', response.status);
+            console.log('[sendToAiBookingAgent] HTTP response headers:', [...response.headers.entries()]);
+
             const data = await response.json();
+            console.log('[sendToAiBookingAgent] Parsed response:', JSON.stringify(data, null, 2));
 
             let reply = null;
             if (data) {
@@ -371,47 +358,47 @@ document.addEventListener('DOMContentLoaded', () => {
                 appendAiMessage('Sorry, I encountered an error. Please try again or email us directly.', 'bot');
             }
         } catch (error) {
-            console.error('AI Booking Agent error:', error);
-            appendAiMessage('Connection issue. Please try again in a moment.', 'bot');
+            console.error('[sendToAiBookingAgent] Error details:', error.name, error.message);
+            if (error.name === 'AbortError') {
+                appendAiMessage('The request timed out. Please try again in a moment.', 'bot');
+            } else {
+                appendAiMessage('Connection issue. Please try again in a moment.', 'bot');
+            }
         } finally {
             showAiLoading(false);
         }
     }
 
-    // Handle form submission: send data to AI chat webhook, show chat box
-    if (leadForm) {
-        leadForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            
-            const name = document.getElementById('form-name').value.trim();
-            const email = document.getElementById('form-email').value.trim();
-            
-            if (!name || !email) {
-                alert('Please fill in your Full Name and Business Email to continue.');
-                return;
-            }
-
-            bookingName = name;
-            bookingEmail = email;
-
-            // Hide form, show AI chat box
-            leadForm.classList.add('hidden');
-            aiChatBox.classList.remove('hidden');
-            bookingSuccessBox.classList.add('hidden');
-
-            // Send initial intro to AI booking agent
-            const msg = 'Hello, I am ' + name + ' from ' + document.getElementById('form-industry').value + 
-                        '. My main bottleneck is ' + document.getElementById('form-bottleneck').value + 
-                        '. I want to schedule a 10-minute audit call.';
-            
-            appendAiMessage(msg, 'user');
-
-            // Send to webhook
-            sendToAiBookingAgent(msg);
-        });
+    // On contact page load, show the AI chat box immediately and start the conversation
+    function initAiBookingChat() {
+        if (!aiChatBox) return;
+        
+        // Make sure chat is visible (not hidden)
+        aiChatBox.classList.remove('hidden');
+        bookingSuccessBox.classList.add('hidden');
+        
+        // Only send initial greeting if there are no messages yet
+        if (aiChatMessages.children.length === 0) {
+            const greeting = 'Hello! I can help you schedule a 10-minute audit call with Vik. Please tell me your name, email, and any preferred date or time, and I will check availability.';
+            appendAiMessage(greeting, 'bot');
+        }
     }
 
-    // Handle AI chat send
+        // Hook into navigateToPage to init AI chat when contact page is shown
+    const originalNavigate = window.navigateToPage || navigateToPage;
+    window.navigateToPage = function(pageId) {
+        originalNavigate(pageId);
+        if (pageId === 'contact') {
+            setTimeout(initAiBookingChat, 100);
+        }
+    };
+    // Also call on initial page load if contact is active (edge case)
+    const contactSection = document.getElementById('page-contact');
+    if (contactSection && contactSection.classList.contains('active-section')) {
+        setTimeout(initAiBookingChat, 200);
+    }
+
+        // Handle AI chat send
     async function handleAiChatSend() {
         const text = aiChatInput.value.trim();
         if (!text) return;
@@ -431,43 +418,34 @@ document.addEventListener('DOMContentLoaded', () => {
     // Reset booking
     if (btnResetBooking) {
         btnResetBooking.addEventListener('click', () => {
-            leadForm.reset();
-            leadForm.classList.remove('hidden');
-            aiChatBox.classList.add('hidden');
+            aiChatMessages.innerHTML = '';
+            aiChatBox.classList.remove('hidden');
             bookingSuccessBox.classList.add('hidden');
-            aiChatMessages.innerHTML = '<div class="ai-msg ai-bot">Hello! I can help you schedule a 10-minute audit call with Vik. Please let me know your preferred date and time, and I will check availability.</div>';
             bookingSessionId = 'booking_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
-            bookingName = '';
-            bookingEmail = '';
+            // Send fresh greeting
+            const greeting = 'Hello! I can help you schedule a 10-minute audit call with Vik. Please tell me your name, email, and any preferred date or time, and I will check availability.';
+            appendAiMessage(greeting, 'bot');
         });
     }
 
-    // Update sample triggers (remove old radio logic, just navigate)
+        // Sample triggers — navigate to contact page and scroll to booking widget
     document.querySelectorAll('.btn-sample-trigger').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             navigateToPage('contact');
 
-            const serviceText = btn.getAttribute('data-service');
-            const bottleneckSelect = document.getElementById('form-bottleneck');
-            if (serviceText && bottleneckSelect) {
-                if (serviceText.includes('WhatsApp')) bottleneckSelect.value = 'Scheduling';
-                else if (serviceText.includes('Chatbots')) bottleneckSelect.value = 'Chatbots';
-                else if (serviceText.includes('Workflow')) bottleneckSelect.value = 'Workflows';
-            }
-
-            const formBox = document.querySelector('.booking-form-col');
-            if (formBox) formBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const bookingWidget = document.querySelector('.booking-widget-single');
+            if (bookingWidget) bookingWidget.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
     });
 
-    // Book triggers
+    // Book triggers — navigate to contact page and scroll to booking widget
     document.querySelectorAll('.btn-book-trigger').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             navigateToPage('contact');
-            const formBox = document.querySelector('.booking-form-col');
-            if (formBox) formBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const bookingWidget = document.querySelector('.booking-widget-single');
+            if (bookingWidget) bookingWidget.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
     });
 
@@ -576,9 +554,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const botInputField = document.getElementById('bot-input-field');
     const botSendBtn = document.getElementById('btn-bot-send');
 
+        const botFloatBubble = document.getElementById('bot-float-bubble');
+
     if (botBubble && botWindow) {
         botBubble.addEventListener('click', () => {
             botWindow.classList.toggle('hidden');
+            // Hide the floating speech bubble once the chatbot is opened
+            if (botFloatBubble) {
+                botFloatBubble.classList.add('hidden-bubble');
+            }
+        });
+    }
+
+    // Also hide the floating bubble if the user clicks it
+    if (botFloatBubble) {
+        botFloatBubble.addEventListener('click', () => {
+            botFloatBubble.classList.add('hidden-bubble');
+            // Open the chatbot window
+            if (botWindow) botWindow.classList.remove('hidden');
         });
     }
 

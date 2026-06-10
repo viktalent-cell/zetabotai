@@ -6,7 +6,7 @@
 
 const APP_CONFIG = (function() {
     // ─── SWITCH THIS ───────────────────────────────────────────────
-    const MODE = 'development';   // Change to 'production' when live
+    const MODE = 'development';  // 'development' or 'production'
     // ───────────────────────────────────────────────────────────────
 
     const ENVIRONMENTS = {
@@ -30,6 +30,14 @@ const APP_CONFIG = (function() {
 
     const active = ENVIRONMENTS[MODE] || ENVIRONMENTS.development;
 
+    // ─── Debug: log the active environment and all URLs ───────────
+    console.log('[APP_CONFIG] Current MODE =', MODE);
+    console.log('[APP_CONFIG] Active environment =', active.label);
+    console.log('[APP_CONFIG] All URLs in active env:', JSON.stringify(active.webhooks, null, 2));
+    console.log('[APP_CONFIG] aiCallBooking =', active.webhooks.aiCallBooking);
+    console.log('[APP_CONFIG] nexusAssistant =', active.webhooks.nexusAssistant);
+    // ───────────────────────────────────────────────────────────────
+
     return {
         /** Current mode label: 'development' or 'production' */
         mode: MODE,
@@ -37,7 +45,9 @@ const APP_CONFIG = (function() {
         envLabel: active.label,
         /** Get a webhook URL by key name */
         getWebhook(key) {
-            return active.webhooks[key] || null;
+            const url = active.webhooks[key] || null;
+            console.log('[APP_CONFIG] getWebhook("' + key + '") =>', url);
+            return url;
         },
         /** All webhook URLs for the active environment */
         webhooks: active.webhooks,

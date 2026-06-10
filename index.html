@@ -650,102 +650,58 @@
                     <p class="section-desc-center">Choose your preferred next step to work with Nexuslogic.in. Request a sample, get the PDF checksheet, or schedule a quick audit call.</p>
                 </div>
 
-                <!-- Merged Booking Widget: Form + AI Chat Calendar -->
-                <div class="merged-booking">
-                    <!-- LEFT: Form Column -->
-                    <div class="booking-form-col">
-                        <div class="booking-card-box">
-                            <h3>Book a Free Audit Call</h3>
-                            <p class="booking-subtitle">Enter your details below, then chat with our AI to pick your preferred date & time.</p>
-                            <form id="lead-capture-form" class="contact-form">
-                                <div class="form-group">
-                                    <label for="form-name">Full Name *</label>
-                                    <input type="text" id="form-name" required placeholder="John Doe">
+                <!-- Booking Widget: Calendar + AI Chat (no form — AI collects details via chat) -->
+                <div class="booking-widget-single">
+                    <div class="booking-card-box">
+                        <h3>Pick a Date</h3>
+                        <p class="booking-subtitle">Select a date, then chat with our AI to pick your preferred time and share your details.</p>
+
+                        <!-- Calendar Widget -->
+                        <div class="calendar-widget">
+                            <div class="cal-header">
+                                <span id="cal-month-year">June 2026</span>
+                                <div class="cal-nav">
+                                    <span id="cal-prev" class="cal-arrow">&#9664;</span>
+                                    <span id="cal-next" class="cal-arrow">&#9654;</span>
                                 </div>
-                                <div class="form-group">
-                                    <label for="form-email">Business Email *</label>
-                                    <input type="email" id="form-email" required placeholder="john@company.com">
-                                </div>
-                                <div class="form-group">
-                                    <label for="form-industry">Industry</label>
-                                    <select id="form-industry">
-                                        <option value="Staffing">Staffing & Recruitment</option>
-                                        <option value="Law">Law Firms</option>
-                                        <option value="Ecommerce">E-commerce / Retail</option>
-                                        <option value="RealEstate">Real Estate</option>
-                                        <option value="ProfessionalServices">Professional Services</option>
-                                        <option value="Other">Other SMB</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="form-bottleneck">What is your biggest manual bottleneck?</label>
-                                    <select id="form-bottleneck">
-                                        <option value="Screening">Resumes / Candidate screening</option>
-                                        <option value="Intake">Client intake & paperwork</option>
-                                        <option value="Scheduling">Calendar scheduling & reminders</option>
-                                        <option value="Chatbots">Website FAQs / Chatbots</option>
-                                        <option value="Workflows">Connecting apps / Data entry</option>
-                                        <option value="Other">Other Bottleneck</option>
-                                    </select>
-                                </div>
-                                <button type="submit" class="btn btn-primary w-100" id="btn-start-ai-chat">Start AI Booking Chat</button>
-                            </form>
+                            </div>
+                            <div class="cal-weekdays">
+                                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span>
+                            </div>
+                            <div class="cal-days" id="cal-days-container">
+                                <!-- Days injected by JS -->
+                            </div>
                         </div>
-                    </div>
 
-                    <!-- RIGHT: Calendar + AI Chat Column -->
-                    <div class="booking-calendar-col">
-                        <div class="booking-card-box">
-                            <h3>Pick a Date</h3>
-                            <p class="booking-subtitle">Select a date to begin chatting with the AI scheduler.</p>
-
-                            <!-- Calendar Widget (preserved, but no time-slot grid) -->
-                            <div class="calendar-widget">
-                                <div class="cal-header">
-                                    <span id="cal-month-year">June 2026</span>
-                                    <div class="cal-nav">
-                                        <span id="cal-prev" class="cal-arrow">&#9664;</span>
-                                        <span id="cal-next" class="cal-arrow">&#9654;</span>
-                                    </div>
-                                </div>
-                                <div class="cal-weekdays">
-                                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span>
-                                </div>
-                                <div class="cal-days" id="cal-days-container">
-                                    <!-- Days injected by JS -->
+                        <!-- AI Chat Box (positioned directly below calendar) -->
+                        <div class="ai-chat-box" id="ai-chat-box">
+                            <div class="ai-chat-header">
+                                <div class="bot-pulse-dot"></div>
+                                <span>AI Booking Assistant</span>
+                            </div>
+                            <div class="ai-chat-messages" id="ai-chat-messages">
+                                <div class="ai-msg ai-bot">
+                                    Hello! I'm here to help you schedule a 10-minute audit call with Vik. Please tell me your name, email, and preferred date/time, and I'll check availability.
                                 </div>
                             </div>
-
-                            <!-- AI Chat Box (replaces the old time-slot grid) -->
-                            <div class="ai-chat-box hidden" id="ai-chat-box">
-                                <div class="ai-chat-header">
-                                    <div class="bot-pulse-dot"></div>
-                                    <span>How may I help you</span>
-                                </div>
-                                <div class="ai-chat-messages" id="ai-chat-messages">
-                                    <div class="ai-msg ai-bot">
-                                        Hello! I can help you schedule a 10-minute audit call with Vik. Please let me know your preferred date and time, and I'll check availability.
-                                    </div>
-                                </div>
-                                <div class="ai-chat-input">
-                                    <input type="text" id="ai-chat-input" placeholder="Type your reply..." autocomplete="off">
-                                    <button id="ai-chat-send">&#10140;</button>
-                                </div>
-                                <div class="ai-chat-loading hidden" id="ai-chat-loading">
-                                    <span class="loading-dot"></span>
-                                    <span class="loading-dot"></span>
-                                    <span class="loading-dot"></span>
-                                </div>
+                            <div class="ai-chat-input">
+                                <input type="text" id="ai-chat-input" placeholder="Type your reply..." autocomplete="off">
+                                <button id="ai-chat-send">&#10140;</button>
                             </div>
+                            <div class="ai-chat-loading hidden" id="ai-chat-loading">
+                                <span class="loading-dot"></span>
+                                <span class="loading-dot"></span>
+                                <span class="loading-dot"></span>
+                            </div>
+                        </div>
 
-                            <!-- Success State (shown after booking is confirmed via AI) -->
-                            <div class="booking-success-box hidden" id="booking-success-box">
-                                <div class="success-state">
-                                    <div class="success-icon">&#10003;</div>
-                                    <h3>Call Scheduled!</h3>
-                                    <p id="success-message-text">Your audit call has been booked. Vik will send a calendar invite to your email shortly.</p>
-                                    <button class="btn btn-secondary" id="btn-reset-booking">Book Another Call</button>
-                                </div>
+                        <!-- Success State -->
+                        <div class="booking-success-box hidden" id="booking-success-box">
+                            <div class="success-state">
+                                <div class="success-icon">&#10003;</div>
+                                <h3>Call Scheduled!</h3>
+                                <p id="success-message-text">Your audit call has been booked. Vik will send a calendar invite to your email shortly.</p>
+                                <button class="btn btn-secondary" id="btn-reset-booking">Book Another Call</button>
                             </div>
                         </div>
                     </div>
@@ -816,6 +772,12 @@
         </div>
     </div>
 
+    <!-- Floating Speech Bubble above Chatbot -->
+    <div class="bot-float-bubble" id="bot-float-bubble">
+        <span>How may I help you</span>
+        <div class="bubble-arrow"></div>
+    </div>
+
     <!-- Floating Custom AI Chatbot Demo (Bottom-Right) -->
     <div class="bot-widget" id="bot-widget">
         <div class="bot-bubble" id="bot-bubble">
@@ -835,11 +797,11 @@
             
             <div class="bot-how-header">
                             <div class="bot-pulse-dot"></div>
-                            <span>How may I help you</span>
+                            <span>AI Assistant</span>
                         </div>
                         <div class="bot-win-messages" id="bot-messages-box">
                 <div class="bot-msg-line bot">
-                    Hello! I'm the Nexus AI assistant. Click one of the questions below or type one to see how I handle client qualification.
+                    Hi! I'm the Nexus AI assistant. Click a question below or type one to see how I handle client qualification.
                 </div>
             </div>
             
