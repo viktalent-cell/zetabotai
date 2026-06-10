@@ -6,7 +6,7 @@
 
 const APP_CONFIG = (function() {
     // ─── SWITCH THIS ───────────────────────────────────────────────
-    const MODE = 'development';  // 'development' or 'production'
+    const MODE = 'production';  // Use lowercase: 'development' or 'production'
     // ───────────────────────────────────────────────────────────────
 
     const ENVIRONMENTS = {
@@ -28,7 +28,9 @@ const APP_CONFIG = (function() {
         }
     };
 
-    const active = ENVIRONMENTS[MODE] || ENVIRONMENTS.development;
+    // Normalize: ignore case so 'Production', 'PRODUCTION', 'production' all work
+    const modeKey = MODE.toLowerCase();
+    const active = ENVIRONMENTS[modeKey] || ENVIRONMENTS.development;
 
     // ─── Debug: log the active environment and all URLs ───────────
     console.log('[APP_CONFIG] Current MODE =', MODE);
