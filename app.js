@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             console.log('Sending to webhook:', JSON.stringify(payload));
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 15000);
+            const timeoutId = setTimeout(() => controller.abort(), 35000);
 
             const response = await fetch(WEBHOOK_URL, {
                 method: 'POST',
@@ -313,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 20000);
+            const timeoutId = setTimeout(() => controller.abort(), 60000);
 
             const payload = {
                 message: userMessage,
@@ -357,13 +357,27 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 appendAiMessage('Sorry, I encountered an error. Please try again or email us directly.', 'bot');
             }
-        } catch (error) {
-            console.error('[sendToAiBookingAgent] Error details:', error.name, error.message);
+                } catch (error) {
+            console.error('[sendToAiBookingAgent] Error name:', error.name);
+            console.error('[sendToAiBookingAgent] Error message:', error.message);
+            console.error('[sendToAiBookingAgent] Full URL attempted:', webhookUrl);
+            
+            let userMsg = '';
             if (error.name === 'AbortError') {
-                appendAiMessage('The request timed out. Please try again in a moment.', 'bot');
+                userMsg = 'The request timed out after 20 seconds. The n8n workflow may not be running or is unreachable.';
+            } else if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+                // CORS error or network failure — browser can't reach the endpoint
+                userMsg = 'Browser blocked the request (CORS / network). Check the n8n production webhook:\n' +
+                          '1. Is the workflow Active? (toggle ON)\n' +
+                          '2. Does the webhook response include header: Access-Control-Allow-Origin: *\n' +
+                          '3. Is n8n running and listening on port 5678?';
+            } else if (error.message && (error.message.includes('ERR_CONNECTION_REFUSED') || error.message.includes('ECONNREFUSED'))) {
+                userMsg = 'Connection refused — n8n may not be running on port 5678. Start n8n and try again.';
             } else {
-                appendAiMessage('Connection issue. Please try again in a moment.', 'bot');
+                userMsg = 'Error: ' + error.name + ' — ' + (error.message || '(no details)') + '. Check browser console (F12 > Console) for full log.';
             }
+            
+            appendAiMessage(userMsg, 'bot');
         } finally {
             showAiLoading(false);
         }

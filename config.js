@@ -1,63 +1,106 @@
 /* ==========================================================================
    Nexuslogic.in Environment & Webhook Configuration
    ==========================================================================
-   Toggle MODE between 'development' and 'production' to switch endpoints.
+   
+   HOW TO SWITCH:
+   
+   1. SERVER  — choose which n8n proxy/server to point to:
+        'api'   → https://api.nexuslogic.in    (primary proxy)
+        'ai'    → https://ai.nexuslogic.in     (backup proxy)
+        'local' → http://localhost:5678        (local n8n on your laptop)
+   
+      2. MODE  — choose the webhook stage:
+        'development' → uses /webhook-test/ endpoints (safe testing)
+        'production'  → uses /webhook/ endpoints (live)
+   
+   ⚠️  CORS NOTE for local production:
+      n8n's production webhooks (/webhook/) do NOT send CORS headers
+      by default. To use 'local' + 'production', configure CORS in
+      your local n8n via:
+        - n8n Webhook node → 'Response Headers' → add:
+            Access-Control-Allow-Origin: *
+        - Or set env var: N8N_CORS_ENABLE=true (requires restart)
+   
+   Changing either switch automatically updates ALL webhook URLs.
    ========================================================================== */
 
 const APP_CONFIG = (function() {
-    // ─── SWITCH THIS ───────────────────────────────────────────────
-    const MODE = 'production';  // Use lowercase: 'development' or 'production'
-    // ───────────────────────────────────────────────────────────────
+    // ═══════════ TWEAK THESE TWO ═══════════
+    const SERVER = 'local';        // 'api' | 'ai' | 'local'
+    const MODE   = 'production'; // 'development' | 'production'
+    // ═══════════════════════════════════════
 
-    const ENVIRONMENTS = {
-        development: {
-            label: 'Development',
-            webhooks: {
-                // AI Call Booking Agent (new chat box inside merged form)
-                aiCallBooking: 'https://api.nexuslogic.in/webhook-test/ai-call-booking-agent',
-                // Nexus AI Assistant Chatbot (bottom-right floating widget)
-                nexusAssistant: 'https://api.nexuslogic.in/webhook-test/nginx',
-            }
-        },
-        production: {
-            label: 'Production',
-            webhooks: {
-                aiCallBooking: 'https://api.nexuslogic.in/webhook/ai-call-booking-agent',
-                nexusAssistant: 'https://api.nexuslogic.in/webhook/nginx',
-            }
-        }
+    // ── Server base URLs ────────────────────────────────────────
+    const SERVERS = {
+        api:   { label: 'api.nexuslogic.in',    base: 'https://api.nexuslogic.in' },
+        ai:    { label: 'ai.nexuslogic.in',     base: 'https://ai.nexuslogic.in' },
+        local: { label: 'localhost:5678',       base: 'http://localhost:5678' }
     };
 
-    // Normalize: ignore case so 'Production', 'PRODUCTION', 'production' all work
-    const modeKey = MODE.toLowerCase();
-    const active = ENVIRONMENTS[modeKey] || ENVIRONMENTS.development;
+    // ── Webhook path prefix per mode ────────────────────────────
+    const WEBHOOK_PATHS = {
+        development: '/webhook-test',
+        production:  '/webhook'
+    };
 
-    // ─── Debug: log the active environment and all URLs ───────────
-    console.log('[APP_CONFIG] Current MODE =', MODE);
-    console.log('[APP_CONFIG] Active environment =', active.label);
-    console.log('[APP_CONFIG] All URLs in active env:', JSON.stringify(active.webhooks, null, 2));
-    console.log('[APP_CONFIG] aiCallBooking =', active.webhooks.aiCallBooking);
-    console.log('[APP_CONFIG] nexusAssistant =', active.webhooks.nexusAssistant);
-    // ───────────────────────────────────────────────────────────────
+    // ── Route suffixes (same regardless of server or mode) ──────
+    const WEBHOOK_ROUTES = {
+        aiCallBooking: '/ai-call-booking-agent',
+        nexusAssistant: '/nginx'
+    };
+
+    // ── Resolve ─────────────────────────────────────────────────
+    const serverKey = SERVER.toLowerCase();
+    const modeKey   = MODE.toLowerCase();
+
+    const activeServer = SERVERS[serverKey] || SERVERS.api;
+    const activePath   = WEBHOOK_PATHS[modeKey] || WEBHOOK_PATHS.development;
+
+    // Build all webhook URLs
+    const webhooks = {};
+    for (const [name, route] of Object.entries(WEBHOOK_ROUTES)) {
+        webhooks[name] = activeServer.base + activePath + route;
+    }
+
+    // ─── Debug output ───────────────────────────────────────────
+    console.log('══════════════ APP_CONFIG ══════════════');
+    console.log('  SERVER :', SERVER, '→', activeServer.label);
+    console.log('  MODE   :', MODE);
+    console.log('  Base   :', activeServer.base);
+    console.log('  Path   :', activePath);
+    console.log('  ── Webhook URLs ──');
+    for (const [name, url] of Object.entries(webhooks)) {
+        console.log('    ' + name + ':', url);
+    }
+    console.log('═══════════════════════════════════════');
+    // ─────────────────────────────────────────────────────────────
 
     return {
-        /** Current mode label: 'development' or 'production' */
+        /** Current server key: 'api', 'ai', or 'local' */
+        server: SERVER,
+        /** Current mode: 'development' or 'production' */
         mode: MODE,
-        /** Human-readable label for the active environment */
-        envLabel: active.label,
+        /** Human-readable server label */
+        serverLabel: activeServer.label,
         /** Get a webhook URL by key name */
         getWebhook(key) {
-            const url = active.webhooks[key] || null;
+            const url = webhooks[key] || null;
             console.log('[APP_CONFIG] getWebhook("' + key + '") =>', url);
             return url;
         },
-        /** All webhook URLs for the active environment */
-        webhooks: active.webhooks,
-        /** List all available environment names */
-        listEnvironments() {
-            return Object.keys(ENVIRONMENTS);
+        /** All resolved webhook URLs for the active combination */
+        webhooks: webhooks,
+        /** List all available server names */
+        listServers() {
+            return Object.keys(SERVERS);
         },
-        /** Full environments object (for debugging) */
-        _all: ENVIRONMENTS
-    };
+        /** List all available mode names */
+        listModes() {
+            return Object.keys(WEBHOOK_PATHS);
+        },
+        /** Full objects (for debugging) */
+        _servers: SERVERS,
+        _routes: WEBHOOK_ROUTES
+        };
 })();
+
