@@ -1,5 +1,5 @@
 ﻿/* ==========================================================================
-   Nexuslogic.in Interaction Scripts
+   Zetabot AI Interaction Scripts
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -116,8 +116,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // ================= WEBHOOK HELPER =================
     // Uses APP_CONFIG so it respects the current environment (development / production)
-    const WEBHOOK_URL = APP_CONFIG.getWebhook('nexusAssistant');
-    console.log('[WEBHOOK_HELPER] nexusAssistant URL:', WEBHOOK_URL);
+    const WEBHOOK_URL = APP_CONFIG.getWebhook('zetabotAssistant');
+    console.log('[WEBHOOK_HELPER] zetabotAssistant URL:', WEBHOOK_URL);
 
     /**
      * Sends a payload to the n8n webhook.
@@ -609,7 +609,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Typing indicator
         const typingNode = document.createElement('div');
         typingNode.className = 'bot-msg-line bot';
-        typingNode.textContent = 'Nexus AI is thinking...';
+        typingNode.textContent = 'Zetabot AI is thinking...';
         botMessagesBox.appendChild(typingNode);
         botMessagesBox.scrollTop = botMessagesBox.scrollHeight;
 
@@ -658,7 +658,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else if (query.includes('price') || query.includes('cost')) {
                 fallback = 'We offer a Starter Setup at $999, Operations Autopilot at $2,499, and fractional partner retainers from $1,500/mo. Check our Pricing tab for full details!';
             } else {
-                fallback = 'Thanks for checking in! Nexuslogic specializes in customized WhatsApp agents, AI chatbots, and Make/Zapier workflow integrations. Would you like to schedule a 10-Minute Call or claim a Free Sample?';
+                fallback = 'Thanks for checking in! Zetabot AI specializes in customized WhatsApp agents, AI chatbots, and Make/Zapier workflow integrations. Would you like to schedule a 10-Minute Call or claim a Free Sample?';
             }
             appendMessage(fallback, 'bot');
         }

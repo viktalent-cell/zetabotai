@@ -1,12 +1,12 @@
 /* ==========================================================================
-   Nexuslogic.in Environment & Webhook Configuration
+   Zetabot AI Environment & Webhook Configuration
    ==========================================================================
    
    HOW TO SWITCH:
    
    1. SERVER  — choose which n8n proxy/server to point to:
-        'api'   → https://api.nexuslogic.in    (primary proxy)
-        'ai'    → https://ai.nexuslogic.in     (backup proxy)
+        'api'   → https://api.zetabotai.com    (primary proxy)
+        'ai'    → https://ai.zetabotai.com     (backup proxy)
         'local' → http://localhost:5678        (local n8n on your laptop)
    
       2. MODE  — choose the webhook stage:
@@ -32,8 +32,8 @@ const APP_CONFIG = (function() {
 
     // ── Server base URLs ────────────────────────────────────────
     const SERVERS = {
-        api:   { label: 'api.nexuslogic.in',    base: 'https://api.nexuslogic.in' },
-        ai:    { label: 'ai.nexuslogic.in',     base: 'https://ai.nexuslogic.in' },
+        api:   { label: 'api.zetabotai.com',    base: 'https://api.zetabotai.com' },
+        ai:    { label: 'ai.zetabotai.com',     base: 'https://ai.zetabotai.com' },
         local: { label: 'localhost:5678',       base: 'http://localhost:5678' }
     };
 
@@ -46,7 +46,7 @@ const APP_CONFIG = (function() {
     // ── Route suffixes (same regardless of server or mode) ──────
     const WEBHOOK_ROUTES = {
         aiCallBooking: '/ai-call-booking-agent',
-        nexusAssistant: '/nginx'
+        zetabotAssistant: '/nginx'
     };
 
     // ── Resolve ─────────────────────────────────────────────────
