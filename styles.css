@@ -2094,9 +2094,18 @@ input:checked + .slider:before {
 /* ================= BOT INPUT FIELD TEXT VISIBILITY FIX ================= */
 #bot-input-field {
     color: #ffffff !important;
+    border: 1px solid rgb(255, 255, 255) !important;
+    border-radius: 6px;
+    background-color: transparent;
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+#bot-input-field:focus {
+    border-color: #00d2ff !important;
 }
 #bot-input-field::placeholder {
-    color: rgba(239, 233, 233, 0.995); /* Slightly translucent white for placeholder */
+    color: rgb(255, 255, 255);
 }
 
 .bot-win-input button {
