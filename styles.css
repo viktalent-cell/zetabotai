@@ -2091,12 +2091,63 @@ input:checked + .slider:before {
     font-size: 0.75rem;
 }
 
+/* ================= BOT INPUT FIELD TEXT VISIBILITY FIX ================= */
+#bot-input-field {
+    color: #ffffff !important;
+}
+#bot-input-field::placeholder {
+    color: rgba(239, 233, 233, 0.995); /* Slightly translucent white for placeholder */
+}
+
 .bot-win-input button {
     background: none;
     border: none;
     color: hsl(var(--cyan));
     font-weight: 700;
     cursor: pointer;
+}
+
+.location-card {
+    max-width: 600px;
+    margin: 0 auto;
+    background-color: hsl(var(--bg-card));
+    border: 1px solid var(--border-glass);
+    border-radius: 16px;
+    padding: 50px 40px;
+    text-align: center;
+    box-shadow: var(--shadow-premium);
+}
+
+.location-icon {
+    margin-bottom: 20px;
+}
+
+.address-box {
+    background-color: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border-glass);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px auto;
+    max-width: 320px;
+}
+
+.address-line {
+    font-size: 1.2rem;
+    color: hsl(var(--white));
+    font-weight: 600;
+    font-family: var(--font-heading);
+    margin-bottom: 4px;
+}
+
+.location-note {
+    font-size: 0.9rem;
+    margin-top: 15px;
+}
+
+.footer-address p {
+    font-size: 0.85rem;
+    color: hsl(var(--text-muted));
+    line-height: 1.6;
 }
 
 /* ================= MODAL LAYOUTS ================= */
