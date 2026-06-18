@@ -325,10 +325,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Session ID for the AI booking agent
     let bookingSessionId = 'booking_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
 
-    function appendAiMessage(text, sender) {
+        function appendAiMessage(text, sender) {
         const msgNode = document.createElement('div');
         msgNode.className = 'ai-msg ai-' + sender;
-        msgNode.textContent = text;
+        msgNode.innerHTML = linkifyAndSanitize(text);
         aiChatMessages.appendChild(msgNode);
         aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
     }
@@ -654,10 +654,35 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+        /**
+     * Converts URLs in text into clickable anchor tags, safely escaped.
+     */
+    function linkifyAndSanitize(text) {
+        // First escape HTML to prevent XSS
+        const escaped = text
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+
+        // Then convert URLs to clickable links
+        return escaped.replace(
+            /(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi,
+            function(url) {
+                let href = url;
+                if (!href.startsWith('http')) {
+                    href = 'https://' + href;
+                }
+                return '<a href="' + href + '" target="_blank" rel="noopener noreferrer" style="color: #00e5f5; text-decoration: underline;">' + url + '</a>';
+            }
+        );
+    }
+
     function appendMessage(text, sender) {
         const msgNode = document.createElement('div');
         msgNode.className = `bot-msg-line ${sender}`;
-        msgNode.textContent = text;
+        msgNode.innerHTML = linkifyAndSanitize(text);
         botMessagesBox.appendChild(msgNode);
         
         // Auto Scroll

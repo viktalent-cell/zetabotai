@@ -1357,6 +1357,7 @@ input:checked + .slider:before {
     font-size: 0.8rem;
     line-height: 1.4;
     animation: msgSlide 0.25s ease-out;
+    word-break: break-word;
 }
 
 .ai-msg.ai-bot {
@@ -2053,6 +2054,23 @@ input:checked + .slider:before {
     border-radius: 8px;
     font-size: 0.75rem;
     line-height: 1.4;
+    word-break: break-word;
+}
+
+.bot-msg-line a,
+.ai-msg a {
+    color: #00e5f5 !important;
+    text-decoration: underline !important;
+    font-weight: 600;
+    pointer-events: auto;
+    cursor: pointer;
+    word-break: break-all;
+}
+
+.bot-msg-line a:hover,
+.ai-msg a:hover {
+    color: #ffffff !important;
+    text-decoration: underline !important;
 }
 
 .bot-msg-line.bot {
