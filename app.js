@@ -114,6 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize immediately so the ID is locked in on page load
     getChatSessionId();
 
+<<<<<<< HEAD
         // ================= VISITOR IP FETCHER (cached) =================
         /**
          * Fetches the visitor's public IP address via ipify and caches it.
@@ -137,6 +138,31 @@ document.addEventListener('DOMContentLoaded', () => {
         getVisitorIP();
 
         // ================= WEBHOOK HELPER =================
+=======
+            // ================= VISITOR IP FETCHER (cached) =================
+            /**
+             * Fetches the visitor's public IP address via ipify and caches it.
+             * Only makes one HTTP request; subsequent calls return the cached value.
+             */
+            let cachedVisitorIp = null;
+            async function getVisitorIP() {
+                if (cachedVisitorIp) return cachedVisitorIp;
+                try {
+                    const response = await fetch('https://api.ipify.org?format=json');
+                    const data = await response.json();
+                    cachedVisitorIp = data.ip;
+                    console.log('[getVisitorIP] Resolved IP:', cachedVisitorIp);
+                    return cachedVisitorIp;
+                } catch (error) {
+                    console.warn('[getVisitorIP] Could not fetch IP:', error.message);
+                    return null;
+                }
+            }
+            // Kick off the IP fetch immediately so it's ready when needed
+            getVisitorIP();
+
+            // ================= WEBHOOK HELPER =================
+>>>>>>> zetabot-ai
         // Uses APP_CONFIG so it respects the current environment (development / production)
         const WEBHOOK_URL = APP_CONFIG.getWebhook('zetabotAssistant');
         console.log('[WEBHOOK_HELPER] zetabotAssistant URL:', WEBHOOK_URL);
@@ -163,10 +189,27 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             clearTimeout(timeoutId);
-            console.log('Webhook HTTP status:', response.status);
-            const data = await response.json();
-            console.log('Webhook response data:', data);
-            return data;
+                console.log('Webhook HTTP status:', response.status);
+
+                // Read raw text first to handle empty/invalid responses gracefully
+                const responseText = await response.text();
+                console.log('Webhook raw response text:', responseText);
+
+                let data;
+                if (responseText && responseText.trim()) {
+                    try {
+                        data = JSON.parse(responseText);
+                    } catch (parseError) {
+                        console.error('Webhook JSON parse error:', parseError.name, parseError.message);
+                        data = { output: 'Sorry, I encountered a connection glitch. Please try again! 🙏' };
+                    }
+                } else {
+                    console.warn('Webhook returned empty response body');
+                    data = { output: 'Sorry, I encountered a connection glitch. Please try again! 🙏' };
+                }
+
+                console.log('Webhook response data:', data);
+                return data;
         } catch (error) {
             console.error('Webhook error details:', error.name, error.message);
             return null;
@@ -308,10 +351,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Session ID for the AI booking agent
     let bookingSessionId = 'booking_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
 
-    function appendAiMessage(text, sender) {
+        function appendAiMessage(text, sender) {
         const msgNode = document.createElement('div');
         msgNode.className = 'ai-msg ai-' + sender;
-        msgNode.textContent = text;
+        msgNode.innerHTML = linkifyAndSanitize(text);
         aiChatMessages.appendChild(msgNode);
         aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
     }
@@ -359,9 +402,25 @@ document.addEventListener('DOMContentLoaded', () => {
             clearTimeout(timeoutId);
 
             console.log('[sendToAiBookingAgent] HTTP response status:', response.status);
-            console.log('[sendToAiBookingAgent] HTTP response headers:', [...response.headers.entries()]);
+                        console.log('[sendToAiBookingAgent] HTTP response headers:', [...response.headers.entries()]);
 
-            const data = await response.json();
+            // Read raw text first to handle empty/invalid responses gracefully
+            const bookingResponseText = await response.text();
+            console.log('[sendToAiBookingAgent] Raw response text:', bookingResponseText);
+
+            let data;
+            if (bookingResponseText && bookingResponseText.trim()) {
+                try {
+                    data = JSON.parse(bookingResponseText);
+                } catch (parseError) {
+                    console.error('[sendToAiBookingAgent] JSON parse error:', parseError.name, parseError.message);
+                    data = { output: 'Sorry, I encountered a connection glitch. Please try again! 🙏' };
+                }
+            } else {
+                console.warn('[sendToAiBookingAgent] Empty response body');
+                data = { output: 'Sorry, I encountered a connection glitch. Please try again! 🙏' };
+            }
+
             console.log('[sendToAiBookingAgent] Parsed response:', JSON.stringify(data, null, 2));
 
             let reply = null;
@@ -621,10 +680,35 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+        /**
+     * Converts URLs in text into clickable anchor tags, safely escaped.
+     */
+    function linkifyAndSanitize(text) {
+        // First escape HTML to prevent XSS
+        const escaped = text
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+
+        // Then convert URLs to clickable links
+        return escaped.replace(
+            /(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi,
+            function(url) {
+                let href = url;
+                if (!href.startsWith('http')) {
+                    href = 'https://' + href;
+                }
+                return '<a href="' + href + '" target="_blank" rel="noopener noreferrer" style="color: #00e5f5; text-decoration: underline;">' + url + '</a>';
+            }
+        );
+    }
+
     function appendMessage(text, sender) {
         const msgNode = document.createElement('div');
         msgNode.className = `bot-msg-line ${sender}`;
-        msgNode.textContent = text;
+        msgNode.innerHTML = linkifyAndSanitize(text);
         botMessagesBox.appendChild(msgNode);
         
         // Auto Scroll
