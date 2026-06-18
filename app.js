@@ -114,16 +114,41 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize immediately so the ID is locked in on page load
     getChatSessionId();
 
-        // ================= WEBHOOK HELPER =================
-    // Uses APP_CONFIG so it respects the current environment (development / production)
-    const WEBHOOK_URL = APP_CONFIG.getWebhook('zetabotAssistant');
-    console.log('[WEBHOOK_HELPER] zetabotAssistant URL:', WEBHOOK_URL);
+            // ================= VISITOR IP FETCHER (cached) =================
+            /**
+             * Fetches the visitor's public IP address via ipify and caches it.
+             * Only makes one HTTP request; subsequent calls return the cached value.
+             */
+            let cachedVisitorIp = null;
+            async function getVisitorIP() {
+                if (cachedVisitorIp) return cachedVisitorIp;
+                try {
+                    const response = await fetch('https://api.ipify.org?format=json');
+                    const data = await response.json();
+                    cachedVisitorIp = data.ip;
+                    console.log('[getVisitorIP] Resolved IP:', cachedVisitorIp);
+                    return cachedVisitorIp;
+                } catch (error) {
+                    console.warn('[getVisitorIP] Could not fetch IP:', error.message);
+                    return null;
+                }
+            }
+            // Kick off the IP fetch immediately so it's ready when needed
+            getVisitorIP();
 
-    /**
-     * Sends a payload to the n8n webhook.
-     * The webhook expects { "message": "..." } and returns { "reply": "..." }.
-     */
-    async function submitToWebhook(payload) {
+            // ================= WEBHOOK HELPER =================
+        // Uses APP_CONFIG so it respects the current environment (development / production)
+        const WEBHOOK_URL = APP_CONFIG.getWebhook('zetabotAssistant');
+        console.log('[WEBHOOK_HELPER] zetabotAssistant URL:', WEBHOOK_URL);
+
+        /**
+         * Sends a payload to the n8n webhook.
+         * The webhook expects { "message": "..." } and returns { "reply": "..." }.
+         * Automatically attaches the visitor's IP address to every outgoing payload.
+         */
+        async function submitToWebhook(payload) {
+            // Attach visitor IP to the payload
+            payload.visitor_ip = await getVisitorIP();
         try {
             console.log('Sending to webhook:', JSON.stringify(payload));
             const controller = new AbortController();
@@ -138,10 +163,27 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             clearTimeout(timeoutId);
-            console.log('Webhook HTTP status:', response.status);
-            const data = await response.json();
-            console.log('Webhook response data:', data);
-            return data;
+                console.log('Webhook HTTP status:', response.status);
+
+                // Read raw text first to handle empty/invalid responses gracefully
+                const responseText = await response.text();
+                console.log('Webhook raw response text:', responseText);
+
+                let data;
+                if (responseText && responseText.trim()) {
+                    try {
+                        data = JSON.parse(responseText);
+                    } catch (parseError) {
+                        console.error('Webhook JSON parse error:', parseError.name, parseError.message);
+                        data = { output: 'Sorry, I encountered a connection glitch. Please try again! 🙏' };
+                    }
+                } else {
+                    console.warn('Webhook returned empty response body');
+                    data = { output: 'Sorry, I encountered a connection glitch. Please try again! 🙏' };
+                }
+
+                console.log('Webhook response data:', data);
+                return data;
         } catch (error) {
             console.error('Webhook error details:', error.name, error.message);
             return null;
@@ -315,10 +357,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 60000);
 
-            const payload = {
+                        const payload = {
                 message: userMessage,
                 source: 'ai-booking-chat',
-                sessionId: bookingSessionId
+                sessionId: bookingSessionId,
+                visitor_ip: await getVisitorIP()
             };
             console.log('[sendToAiBookingAgent] Sending payload:', JSON.stringify(payload, null, 2));
 
@@ -333,9 +376,25 @@ document.addEventListener('DOMContentLoaded', () => {
             clearTimeout(timeoutId);
 
             console.log('[sendToAiBookingAgent] HTTP response status:', response.status);
-            console.log('[sendToAiBookingAgent] HTTP response headers:', [...response.headers.entries()]);
+                        console.log('[sendToAiBookingAgent] HTTP response headers:', [...response.headers.entries()]);
 
-            const data = await response.json();
+            // Read raw text first to handle empty/invalid responses gracefully
+            const bookingResponseText = await response.text();
+            console.log('[sendToAiBookingAgent] Raw response text:', bookingResponseText);
+
+            let data;
+            if (bookingResponseText && bookingResponseText.trim()) {
+                try {
+                    data = JSON.parse(bookingResponseText);
+                } catch (parseError) {
+                    console.error('[sendToAiBookingAgent] JSON parse error:', parseError.name, parseError.message);
+                    data = { output: 'Sorry, I encountered a connection glitch. Please try again! 🙏' };
+                }
+            } else {
+                console.warn('[sendToAiBookingAgent] Empty response body');
+                data = { output: 'Sorry, I encountered a connection glitch. Please try again! 🙏' };
+            }
+
             console.log('[sendToAiBookingAgent] Parsed response:', JSON.stringify(data, null, 2));
 
             let reply = null;
