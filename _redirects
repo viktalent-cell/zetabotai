@@ -1,0 +1,2 @@
+# Redirect /privacy-policy to privacy-policy.html (clean URL)
+/privacy-policy  /privacy-policy.html  200
