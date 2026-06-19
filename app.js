@@ -738,7 +738,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else if (query.includes('law') || query.includes('legal') || query.includes('intake')) {
                 fallback = 'Our legal chatbot runs conflict checks, pre-qualifies client case details (injury date, case type), and sets calendar bookings instantly. Want us to send you a Custom Audit Checksheet?';
             } else if (query.includes('sample') || query.includes('free')) {
-                fallback = 'To claim your Free Sample: Nav to our Contact page, select Free Website / Automation Sample in the checklist, and submit your details. Vikram will follow up in 48 hours!';
+                fallback = 'To claim your Free Sample: Nav to our Contact page, select Free Website / Automation Sample in the checklist, and submit your details. Vik will follow up in 48 hours!';
             } else if (query.includes('price') || query.includes('cost')) {
                 fallback = 'We offer a Starter Setup at $999, Operations Autopilot at $2,499, and fractional partner retainers from $1,500/mo. Check our Pricing tab for full details!';
             } else {
