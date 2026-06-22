@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book an AI Automation Audit Call | Zetabot AI</title>
+    <meta name="description" content="Schedule a 10-minute audit call with Vik from Zetabot AI. Discover how custom AI chatbots, WhatsApp automation, and workflow integrations can save your business 40+ hours a month.">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zetabotai.com/book.html">
+    <meta property="og:title" content="Book an AI Automation Audit Call | Zetabot AI">
+    <meta property="og:description" content="Schedule a 10-minute audit call with Vik. Discover AI automation for staffing agencies, law firms, and SMBs.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="zetabot-favicon.svg" type="image/svg+xml">
+    
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Additional page-specific styles -->
+    <style>
+        /* ===== BOOKING PAGE OVERRIDES ===== */
+
+        /* ── Booking Hero ────────────────── */
+        .booking-hero {
+            position: relative;
+            padding: 50px 0 70px;
+            background: radial-gradient(circle at 20% 30%, hsla(var(--cyan), 0.06), transparent 50%),
+                        radial-gradient(circle at 80% 70%, hsla(var(--primary), 0.08), transparent 50%);
+            min-height: calc(100vh - 70px); /* full viewport minus header */
+            display: flex;
+            align-items: center;
+        }
+
+        .booking-hero-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .booking-hero-text {
+            text-align: center;
+        }
+
+        .booking-hero-text h1 {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+        }
+
+        .booking-hero-text .hero-subtitle {
+            font-size: 1.05rem;
+            max-width: 580px;
+            margin: 0 auto 10px;
+        }
+
+        .booking-hero-text .lead-capture-note {
+            font-size: 0.82rem;
+            color: hsl(var(--text-muted));
+            margin-top: 8px;
+        }
+
+        .booking-hero-text .lead-capture-note strong {
+            color: hsl(var(--cyan));
+        }
+
+        /* ── Booking Card (expanded) ────── */
+        .booking-card-box {
+            background-color: hsl(var(--bg-card));
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow-premium);
+            max-width: 620px;
+            margin: 0 auto;
+        }
+
+        .booking-card-box h2 {
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+        }
+
+        .booking-card-box .booking-subtitle {
+            font-size: 0.85rem;
+            color: hsl(var(--text-muted));
+            margin-bottom: 20px;
+        }
+
+        /* ── Calendar ────────────────────── */
+        .calendar-widget {
+            background-color: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .cal-header span {
+            font-weight: 600;
+            font-family: var(--font-heading);
+            color: hsl(var(--white));
+        }
+
+        .cal-nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .cal-arrow {
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 4px;
+            color: hsl(var(--text-muted));
+            user-select: none;
+        }
+
+        .cal-arrow:hover {
+            color: hsl(var(--cyan));
+        }
+
+        .cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            text-align: center;
+            font-size: 0.72rem;
+            color: hsl(var(--text-muted));
+            margin-bottom: 10px;
+        }
+
+        .cal-days {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .cal-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .cal-day.empty {
+            cursor: default;
+        }
+
+        .cal-day.disabled {
+            color: rgba(255, 255, 255, 0.1);
+            cursor: not-allowed;
+        }
+
+        .cal-day.active-day {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+        }
+
+        .cal-day.active-day:hover {
+            border-color: hsl(var(--cyan));
+            background-color: hsla(var(--cyan), 0.05);
+        }
+
+        .cal-day.selected-day {
+            background-color: hsl(var(--cyan));
+            color: hsl(var(--bg-dark));
+            font-weight: 700;
+            border-color: hsl(var(--cyan));
+        }
+
+        /* ── AI Chat Box with Quick Prompts ── */
+        .ai-chat-box {
+            margin-top: 20px;
+            border-top: 1px solid var(--border-glass);
+            padding-top: 15px;
+        }
+
+        .ai-chat-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-family: var(--font-heading);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: hsl(var(--cyan));
+        }
+
+        .ai-chat-messages {
+            background-color: rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 12px;
+            height: 220px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .ai-msg {
+            max-width: 85%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .ai-msg.ai-bot {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            color: hsl(var(--text-main));
+            align-self: flex-start;
+        }
+
+        .ai-msg.ai-user {
+            background-color: hsl(var(--cyan));
+            color: hsl(var(--bg-dark));
+            font-weight: 500;
+            align-self: flex-end;
+        }
+
+        /* Quick prompt chips above input */
+        .ai-chat-prompts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .ai-prompt-chip {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            color: hsl(var(--text-muted));
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .ai-prompt-chip:hover {
+            border-color: hsl(var(--cyan));
+            color: hsl(var(--cyan));
+            background-color: hsla(var(--cyan), 0.05);
+        }
+
+        .ai-chat-input {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .ai-chat-input input {
+            flex-grow: 1;
+            background-color: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-glass);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: hsl(var(--text-main));
+            font-size: 0.8rem;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .ai-chat-input input:focus {
+            border-color: hsl(var(--cyan));
+            box-shadow: 0 0 8px hsla(var(--cyan), 0.1);
+        }
+
+        .ai-chat-input input::placeholder {
+            color: hsl(var(--text-muted));
+            opacity: 0.8;
+        }
+
+        .ai-chat-input button {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--cyan)));
+            color: hsl(var(--white));
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .ai-chat-input button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 12px hsla(var(--cyan), 0.3);
+        }
+
+        .ai-chat-input button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .bot-pulse-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #27c93f;
+            box-shadow: 0 0 8px rgba(39, 201, 63, 0.6);
+            flex-shrink: 0;
+        }
+
+        /* ── Booking success state ────────── */
+        .booking-success-box {
+            margin-top: 20px;
+            border-top: 1px solid var(--border-glass);
+            padding-top: 15px;
+        }
+
+        /* ── Trust / social proof bar ─────── */
+        .booking-trust-bar {
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        .booking-trust-bar .stars {
+            color: #ffb800;
+            letter-spacing: 2px;
+            font-size: 1.1rem;
+        }
+
+        .booking-trust-bar p {
+            font-size: 0.8rem;
+            margin-top: 6px;
+            margin-bottom: 0;
+        }
+
+        /* ── Responsive tweaks ────────────── */
+        @media (min-width: 768px) {
+            .booking-hero-container {
+                grid-template-columns: 1fr 1.1fr;
+                align-items: center;
+            }
+
+            .booking-hero-text {
+                text-align: left;
+            }
+
+            .booking-hero-text h1 {
+                font-size: 2.8rem;
+            }
+
+            .booking-hero-text .hero-subtitle {
+                margin: 0 0 10px;
+            }
+
+            .booking-card-box {
+                margin: 0;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .booking-hero {
+                padding: 30px 0 50px;
+                min-height: auto;
+            }
+
+            .booking-hero-text h1 {
+                font-size: 1.6rem;
+            }
+
+            .booking-card-box {
+                padding: 20px;
+            }
+
+            .ai-chat-messages {
+                height: 180px;
+            }
+        }
+
+        /* ── Footer spacing ──────────────── */
+        .site-footer {
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= HEADER NAVIGATION ================= -->
+    <header class="site-header">
+        <div class="container header-container">
+            <a href="index.html" class="logo" id="nav-logo">
+                <span class="logo-accent">Zetabot</span> AI
+            </a>
+            
+            <button class="mobile-nav-toggle" aria-label="Toggle Menu" id="mobile-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+            
+            <nav class="main-nav" id="main-nav">
+                <ul>
+                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="index.html#services" class="nav-link">Services</a></li>
+                    <li><a href="index.html#case-studies" class="nav-link">Case Studies</a></li>
+                    <li><a href="index.html#pricing" class="nav-link">Pricing</a></li>
+                    <li><a href="index.html#about" class="nav-link">About Me</a></li>
+                    <li><a href="index.html#blog" class="nav-link">Blog</a></li>
+                    <li><a href="index.html#location" class="nav-link">Location</a></li>
+                    <li><a href="book.html" class="nav-link btn-nav active">Book a Call Now</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ================= PAGE CONTENT ================= -->
+    <main>
+
+        <!-- ── Booking Hero Section ── -->
+        <div class="booking-hero">
+            <div class="container booking-hero-container">
+
+                <!-- Left: Persuasive Copy -->
+                <div class="booking-hero-text">
+                    <div class="badge-new">⚡ Free 10-Minute Strategy Call</div>
+                    <h1>Book Your AI Automation Audit Call</h1>
+                    <p class="hero-subtitle">
+                        Discover exactly how AI chatbots, WhatsApp automation, and 
+                        smart workflows can save your business <strong>40+ hours every month</strong>.
+                    </p>
+                    <p class="hero-subtitle" style="font-size: 0.92rem; color: hsl(var(--text-main));">
+                        No fluff. No jargon. Just a focused conversation about your 
+                        specific bottlenecks — and a clear roadmap to fix them.
+                    </p>
+                    <div class="booking-trust-bar">
+                        <div class="stars">★★★★★</div>
+                        <p>Trusted by staffing agencies, law firms, and SMBs worldwide.</p>
+                    </div>
+                </div>
+
+                <!-- Right: Booking Widget (Calendar + AI Chat) -->
+                <div class="booking-widget-single">
+                    <div class="booking-card-box">
+                        <h2>Pick a Date</h2>
+                        <p class="booking-subtitle">
+                            Select a business day, then chat with our AI assistant to 
+                            confirm your preferred time and share your details.
+                        </p>
+
+                        <!-- Calendar Widget -->
+                        <div class="calendar-widget">
+                            <div class="cal-header">
+                                <span id="cal-month-year">June 2026</span>
+                                <div class="cal-nav">
+                                    <span id="cal-prev" class="cal-arrow">&#9664;</span>
+                                    <span id="cal-next" class="cal-arrow">&#9654;</span>
+                                </div>
+                            </div>
+                            <div class="cal-weekdays">
+                                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span>
+                            </div>
+                            <div class="cal-days" id="cal-days-container">
+                                <!-- Days injected by JS -->
+                            </div>
+                        </div>
+
+                        <!-- AI Chat Box -->
+                        <div class="ai-chat-box" id="ai-chat-box">
+                            <div class="ai-chat-header">
+                                <div class="bot-pulse-dot"></div>
+                                <span>AI Booking Assistant</span>
+                            </div>
+
+                            <div class="ai-chat-messages" id="ai-chat-messages">
+                                <!-- Messages injected by JS -->
+                            </div>
+
+                            <!-- Quick prompt chips -->
+                            <div class="ai-chat-prompts" id="ai-chat-prompts">
+                                <button class="ai-prompt-chip" data-prompt="I need help scheduling a call. My name is">
+                                    📅 Start booking
+                                </button>
+                                <button class="ai-prompt-chip" data-prompt="What times are available this week?">
+                                    ⏰ Available times
+                                </button>
+                                <button class="ai-prompt-chip" data-prompt="Can you tell me more about the audit call?">
+                                    ❓ What is this call?
+                                </button>
+                            </div>
+
+                            <div class="ai-chat-input">
+                                <input type="text" id="ai-chat-input" placeholder="Type your reply..." autocomplete="off">
+                                <button id="ai-chat-send">&#10140;</button>
+                            </div>
+
+                            <div class="ai-chat-loading hidden" id="ai-chat-loading">
+                                <span class="loading-dot"></span>
+                                <span class="loading-dot"></span>
+                                <span class="loading-dot"></span>
+                            </div>
+                        </div>
+
+                        <!-- Success State -->
+                        <div class="booking-success-box hidden" id="booking-success-box">
+                            <div class="success-state">
+                                <div class="success-icon">&#10003;</div>
+                                <h3>Call Scheduled!</h3>
+                                <p id="success-message-text">Your audit call has been booked. Vik will send a calendar invite to your email shortly.</p>
+                                <button class="btn btn-secondary" id="btn-reset-booking">Book Another Call</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <span class="logo-accent">Zetabot</span> AI
+                </a>
+                <p>High-ROI AI and automation systems for staffing agencies, law firms, and growing service brands.</p>
+                <p class="copyright">© 2026 Zetabot AI. All rights reserved.</p>
+            </div>
+            
+            <div class="footer-links">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="index.html" class="foot-link">Home</a></li>
+                    <li><a href="index.html#services" class="foot-link">Services</a></li>
+                    <li><a href="index.html#case-studies" class="foot-link">Case Studies</a></li>
+                    <li><a href="index.html#pricing" class="foot-link">Pricing</a></li>
+                    <li><a href="index.html#about" class="foot-link">About Me</a></li>
+                    <li><a href="index.html#location" class="foot-link">Location</a></li>
+                    <li><a href="book.html" class="foot-link">Book a Call</a></li>
+                    <li><a href="index.html#privacy-policy">Privacy Policy</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-address">
+                <h4>Location</h4>
+                <p>305, E block, Sector 15<br>Noida, 201301, Uttar Pradesh <br> India</p>
+            </div>
+            
+            <div class="footer-legal">
+                <h4>Legal & Tech Stack</h4>
+                <ul>
+                    <li><a href="index.html#privacy-policy">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><span class="tech-tag">Hostinger Premium Hosting</span></li>
+                    <li><span class="tech-tag">SSL Secured (Let's Encrypt)</span></li>
+                    <li><span class="tech-tag">Git Auto-Deployment</span></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= FLOATING WIDGETS ================= -->
+
+    <!-- Floating WhatsApp Widget -->
+    <div class="whatsapp-widget" id="wa-widget">
+        <div class="wa-bubble" id="wa-bubble">
+            <div class="wa-notification-badge">1</div>
+            <svg viewBox="0 0 24 24" class="wa-svg"><path d="M12.01 2.01c-5.52 0-10 4.48-10 10 0 1.76.46 3.42 1.27 4.86L2 22l5.3-1.25c1.4.74 2.99 1.16 4.7 1.16 5.52 0 10-4.48 10-10s-4.48-10-10-10zm0 18.25c-1.56 0-3.02-.42-4.29-1.16l-.31-.18-3.19.75.77-3.12-.2-.33c-.8-1.31-1.26-2.84-1.26-4.48 0-4.55 3.7-8.25 8.25-8.25s8.25 3.7 8.25 8.25-3.7 8.25-8.25 8.25zm4.84-6.47c-.27-.14-1.57-.77-1.81-.86-.24-.09-.41-.14-.58.14-.17.27-.66.86-.81 1.03-.15.17-.3.19-.57.05-.27-.14-1.13-.42-2.16-1.33-.8-.71-1.34-1.59-1.5-1.86-.16-.27-.02-.42.12-.56.12-.12.27-.3.41-.45.14-.15.19-.26.29-.43.1-.17.05-.33-.02-.47-.07-.14-.58-1.4-.8-1.92-.21-.51-.43-.44-.58-.45-.15-.01-.33-.01-.5-.01-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.09 0 1.23.9 2.42 1 2.58.1.17 1.76 2.69 4.27 3.78.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.48-.6 1.69-1.19.2-.59.2-1.09.14-1.19-.06-.1-.23-.17-.5-.31z" fill="currentColor"/></svg>
+        </div>
+        <div class="wa-popup hidden" id="wa-popup">
+            <div class="wa-popup-header">
+                <span class="wa-popup-avatar">👨‍💻</span>
+                <div class="wa-popup-title-box">
+                    <strong>Vik | Zetabot AI</strong>
+                    <span>Replies in 5 mins</span>
+                </div>
+                <span class="wa-popup-close" id="wa-popup-close">×</span>
+            </div>
+            <div class="wa-popup-body">
+                <p>Hey there! Need help automating your staffing pipeline, law firm intake, or customer service? Let's chat!</p>
+            </div>
+            <div class="wa-popup-footer">
+                <a href="https://wa.me/919999999999?text=Hi%20Vik,%20I%20want%20to%20discuss%20automation%20for%20my%20business." target="_blank" class="btn btn-wa-send" id="btn-wa-link">
+                    Start Chat on WhatsApp
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Speech Bubble -->
+    <div class="bot-float-bubble" id="bot-float-bubble">
+        <span>How may I help you</span>
+        <div class="bubble-arrow"></div>
+    </div>
+
+    <!-- Floating Custom AI Chatbot Demo (Bottom-Right) -->
+    <div class="bot-widget" id="bot-widget">
+        <div class="bot-bubble" id="bot-bubble">
+            <div class="bot-pulse"></div>
+            <svg class="bot-svg" viewBox="0 0 24 24"><path d="M12 2c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 20.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l3.79-3.79C10.62 18.66 11.3 19 12 19c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7z" fill="currentColor"/></svg>
+        </div>
+        
+        <div class="bot-window hidden" id="bot-window">
+            <div class="bot-win-header">
+                <span class="bot-win-avatar">🤖</span>
+                <div class="bot-win-title">
+                    <strong>Zetabot AI Assistant</strong>
+                    <span>Interactive Demo</span>
+                </div>
+                <span class="bot-win-close" id="bot-win-close">×</span>
+            </div>
+            
+            <div class="bot-how-header">
+                <div class="bot-pulse-dot"></div>
+                <span>AI Assistant</span>
+            </div>
+
+            <div class="bot-win-messages" id="bot-messages-box">
+                <div class="bot-msg-line bot">
+                    Hi! I'm the Zetabot AI assistant. Click a question below or type one to see how I handle client qualification.
+                </div>
+            </div>
+            
+            <div class="bot-win-chips">
+                <button class="prompt-chip" data-query="staffing">Screening for staffing agencies?</button>
+                <button class="prompt-chip" data-query="law">Intake for law firms?</button>
+                <button class="prompt-chip" data-query="sample">How do I get a free sample?</button>
+            </div>
+            
+            <div class="bot-win-input">
+                <input type="text" id="bot-input-field" placeholder="Ask about services, setup, etc...">
+                <button id="btn-bot-send">➔</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Free Checksheet Download Modal -->
+    <div class="modal-overlay hidden" id="modal-checksheet">
+        <div class="modal-card">
+            <span class="modal-close" id="checksheet-modal-close">×</span>
+            <div class="modal-header text-center">
+                <h2>Custom AI Feasibility Checksheet</h2>
+                <p>Enter your email below to receive the PDF checklist to identify automation opportunities in your company.</p>
+            </div>
+            <form id="checksheet-download-form" class="modal-form">
+                <div class="form-group">
+                    <label for="check-email">Business Email *</label>
+                    <input type="email" id="check-email" required placeholder="name@company.com">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Send PDF to My Inbox</button>
+            </form>
+            <div id="checksheet-success" class="modal-success hidden text-center">
+                <div class="success-icon">✓</div>
+                <h3>Checksheet Sent!</h3>
+                <p>The PDF checklist is on its way to your email. Check your spam folder if it doesn't arrive in 2 minutes.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SCRIPTS ================= -->
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+
+    <!-- Standalone page initializer — minimal, avoids duplicating app.js handlers -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            var aiChatMessages = document.getElementById('ai-chat-messages');
+            var aiChatInput = document.getElementById('ai-chat-input');
+            var aiChatSend = document.getElementById('ai-chat-send');
+
+            // ── Send initial greeting ──
+            // app.js won't auto-init on this standalone page (no #page-contact section),
+            // so we manually inject the opening message. Must use raw DOM since
+            // app.js's appendAiMessage() is private to its closure.
+            if (aiChatMessages && aiChatMessages.children.length === 0) {
+                var greeting = document.createElement('div');
+                greeting.className = 'ai-msg ai-bot';
+                greeting.textContent = 'Hello! I can help you schedule a 10-minute audit call with Vik. Please tell me your name, email, and any preferred date or time, and I will check availability.';
+                aiChatMessages.appendChild(greeting);
+            }
+
+            // ── Prompt chips ──
+            // Fill the input box and trigger the send button. app.js already
+            // has event listeners on the send button, so no duplicate logic needed.
+            document.querySelectorAll('.ai-prompt-chip').forEach(function(chip) {
+                chip.addEventListener('click', function() {
+                    if (aiChatInput) {
+                        aiChatInput.value = this.getAttribute('data-prompt');
+                        setTimeout(function() {
+                            if (aiChatSend) aiChatSend.click();
+                        }, 200);
+                    }
+                });
+            });
+
+            // ── Override app.js SPA routing for real navigation ──
+            // app.js calls e.preventDefault() on nav-link, foot-link, and logo
+            // clicks. We add a SECOND handler that forces real page navigation.
+            document.querySelectorAll('.nav-link, .foot-link, #nav-logo').forEach(function(link) {
+                link.addEventListener('click', function() {
+                    var href = this.getAttribute('href');
+                    if (href && href !== '#' && href !== 'book.html') {
+                        window.location.href = href;
+                    }
+                });
+            });
+
+            // NOTE: app.js already handles these — we do NOT duplicate:
+            //   - Calendar render (IDs match)
+            //   - WhatsApp toggle
+            //   - AI chatbot demo
+            //   - AI booking chat send/keypress/reset
+            //   - Mobile nav toggle
+            //   - Checksheet modal
+
+        });
+    </script>
+
+</body>
+</html>
