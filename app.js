@@ -569,12 +569,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     dayNode.classList.remove('active-day');
                 }
 
-                dayNode.addEventListener('click', () => {
-                    if (dayNode.classList.contains('disabled')) return;
-                    document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('selected-day'));
-                    dayNode.classList.add('selected-day');
-                });
-
                 calDaysContainer.appendChild(dayNode);
             }
         }
@@ -596,7 +590,29 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    renderCalendar();// ================= WHATSAPP POPUP TOGGLE =================
+    renderCalendar();
+
+    // ── Event delegation: clicking a calendar day selects it and focuses the AI chat input ──
+    if (calDaysContainer) {
+        calDaysContainer.addEventListener('click', function(e) {
+            var dayEl = e.target.closest('.cal-day.active-day');
+            if (!dayEl) return;
+
+            // Remove selected-day from all days, then mark this one
+            calDaysContainer.querySelectorAll('.cal-day').forEach(function(d) {
+                d.classList.remove('selected-day');
+            });
+            dayEl.classList.add('selected-day');
+
+            // Focus the AI chat input so the user can type their preferred time
+            var chatInput = document.getElementById('ai-chat-input');
+            if (chatInput) {
+                chatInput.focus();
+            }
+        });
+    }
+
+    // ================= WHATSAPP POPUP TOGGLE =================
     const waBubble = document.getElementById('wa-bubble');
     const waPopup = document.getElementById('wa-popup');
     const waPopupClose = document.getElementById('wa-popup-close');
