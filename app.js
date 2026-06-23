@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 
-    // ================= BILLING PRICING TOGGLE =================
+        // ================= BILLING PRICING TOGGLE (MRR Model) =================
     const billingCheckbox = document.getElementById('billing-checkbox');
     const amtStarter = document.getElementById('amt-starter');
     const amtGrowth = document.getElementById('amt-growth');
@@ -235,25 +235,38 @@ document.addEventListener('DOMContentLoaded', () => {
     const perStarter = document.getElementById('per-starter');
     const perGrowth = document.getElementById('per-growth');
     const perPartner = document.getElementById('per-partner');
+    const origStarter = document.getElementById('orig-starter');
+    const origGrowth = document.getElementById('orig-growth');
+    const origPartner = document.getElementById('orig-partner');
 
     if (billingCheckbox) {
         billingCheckbox.addEventListener('change', () => {
             if (billingCheckbox.checked) {
-                // Annual Plan: 20% discount
-                amtStarter.textContent = '799';
-                perStarter.textContent = 'one-time';
-                amtGrowth.textContent = '1,999';
-                perGrowth.textContent = 'one-time';
-                amtPartner.textContent = '1,200';
-                perPartner.textContent = '/month (billed annually)';
+                // Annual Plan: 20% discount (Save 20%)
+                amtStarter.textContent = '199';
+                perStarter.textContent = '/month';
+                origStarter.textContent = '$498';
+                
+                amtGrowth.textContent = '399';
+                perGrowth.textContent = '/month';
+                origGrowth.textContent = '$998';
+                
+                amtPartner.textContent = '1,199';
+                perPartner.textContent = '/month';
+                origPartner.textContent = '$2,998';
             } else {
                 // Monthly Plan
-                amtStarter.textContent = '999';
-                perStarter.textContent = 'one-time';
-                amtGrowth.textContent = '2,499';
-                perGrowth.textContent = 'one-time';
-                amtPartner.textContent = '1,500';
+                amtStarter.textContent = '249';
+                perStarter.textContent = '/month';
+                origStarter.textContent = '$498';
+                
+                amtGrowth.textContent = '499';
+                perGrowth.textContent = '/month';
+                origGrowth.textContent = '$998';
+                
+                amtPartner.textContent = '1,499';
                 perPartner.textContent = '/month';
+                origPartner.textContent = '$2,998';
             }
         });
     }
@@ -779,7 +792,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else if (query.includes('sample') || query.includes('free')) {
                 fallback = 'To claim your Free Sample: Nav to our Contact page, select Free Website / Automation Sample in the checklist, and submit your details. Vik will follow up in 48 hours!';
             } else if (query.includes('price') || query.includes('cost')) {
-                fallback = 'We offer a Starter Setup at $999, Operations Autopilot at $2,499, and fractional partner retainers from $1,500/mo. Check our Pricing tab for full details!';
+                        fallback = 'We offer a monthly Starter Setup at $249/mo, Operations Autopilot at $499/mo, and Fractional AI Partner at $1,499/mo with annual plans up to 20% off. Check our Pricing tab for full details!';
             } else {
                 fallback = 'Thanks for checking in! Zetabot AI specializes in customized WhatsApp agents, AI chatbots, and Make/Zapier workflow integrations. Would you like to schedule a 10-Minute Call or claim a Free Sample?';
             }

@@ -1409,6 +1409,31 @@ a:hover {
 }
 
 /* ================= PRICING ================= */
+
+/* 50% Founder's Discount badge above each price */
+.discount-badge-above {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff5f56, #ff8c42);
+    color: hsl(var(--white));
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+    text-align: center;
+    width: fit-content;
+}
+
+/* Crossed-out original price styling */
+.original-price {
+    font-size: 1rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.3);
+    text-decoration: line-through;
+    margin-right: 6px;
+    vertical-align: middle;
+}
 .billing-toggle-wrapper {
     display: flex;
     justify-content: center;
