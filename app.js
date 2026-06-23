@@ -592,7 +592,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderCalendar();
 
-    // ── Event delegation: clicking a calendar day selects it and focuses the AI chat input ──
+        // ── Event delegation: clicking a calendar day selects it and sends date to booking agent ──
     if (calDaysContainer) {
         calDaysContainer.addEventListener('click', function(e) {
             var dayEl = e.target.closest('.cal-day.active-day');
@@ -604,10 +604,33 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             dayEl.classList.add('selected-day');
 
-            // Focus the AI chat input so the user can type their preferred time
+            // Get the selected date
+            var selectedDay = dayEl.getAttribute('data-day') || dayEl.textContent;
+            var selectedDate = monthNames[currentMonth] + ' ' + selectedDay + ', ' + currentYear;
+
+            // Focus the AI chat input
             var chatInput = document.getElementById('ai-chat-input');
             if (chatInput) {
                 chatInput.focus();
+            }
+
+            // Send the selected date to the AI booking agent
+            var dateMessage = 'I would like to book a call on ' + selectedDate + '.';
+            
+            // Only send if the AI booking chat container exists and is visible
+            var aiChatBox = document.getElementById('ai-chat-box');
+            if (aiChatBox && !aiChatBox.classList.contains('hidden')) {
+                // Check if the sendToAiBookingAgent function is available and not currently loading
+                var loadingEl = document.getElementById('ai-chat-loading');
+                var isNotLoading = !loadingEl || loadingEl.classList.contains('hidden');
+                
+                if (typeof sendToAiBookingAgent === 'function' && isNotLoading) {
+                    appendAiMessage(dateMessage, 'user');
+                    sendToAiBookingAgent(dateMessage);
+                } else if (chatInput) {
+                    // Fallback: pre-fill the input if the agent isn't ready
+                    chatInput.value = dateMessage;
+                }
             }
         });
     }
