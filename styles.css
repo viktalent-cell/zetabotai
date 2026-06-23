@@ -968,6 +968,240 @@ a:hover {
     background-color: rgba(255,255,255,0.15);
 }
 
+/* CRM Shared Inbox Mock */
+.crm-inbox-mock {
+    background-color: hsl(var(--bg-card));
+    border: 1px solid var(--border-glass);
+    border-radius: 12px;
+    overflow: hidden;
+    max-width: 420px;
+    margin: 0 auto;
+    box-shadow: var(--shadow-premium);
+}
+
+.crm-header {
+    background: linear-gradient(135deg, hsla(var(--primary), 0.2), hsla(var(--cyan), 0.1));
+    border-bottom: 1px solid var(--border-glass);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.crm-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.crm-header-icon {
+    font-size: 1rem;
+}
+
+.crm-header-title {
+    font-size: 0.78rem;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    color: hsl(var(--white));
+}
+
+.crm-header-status {
+    display: flex;
+    align-items: center;
+}
+
+.crm-badge {
+    font-size: 0.6rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #27c93f;
+    background-color: rgba(39, 201, 63, 0.1);
+    border: 1px solid rgba(39, 201, 63, 0.3);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.crm-body {
+    display: flex;
+    height: 260px;
+}
+
+.crm-sidebar {
+    width: 120px;
+    background-color: rgba(0, 0, 0, 0.15);
+    border-right: 1px solid var(--border-glass);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.crm-convo {
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    position: relative;
+}
+
+.crm-convo.active {
+    background-color: hsla(var(--cyan), 0.08);
+    border-left: 2px solid hsl(var(--cyan));
+}
+
+.crm-convo:hover {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+.crm-convo-avatar {
+    font-size: 0.75rem;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.crm-convo-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    overflow: hidden;
+    flex: 1;
+}
+
+.crm-convo-name {
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: hsl(var(--white));
+}
+
+.crm-convo-msg {
+    font-size: 0.55rem;
+    color: hsl(var(--text-muted));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.crm-convo-badge {
+    font-size: 0.5rem;
+    background-color: hsl(var(--cyan));
+    color: hsl(var(--bg-dark));
+    font-weight: 700;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.crm-chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+.crm-chat-msgs {
+    flex: 1;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+}
+
+.crm-msg {
+    max-width: 85%;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    line-height: 1.4;
+}
+
+.crm-msg.received {
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+    color: hsl(var(--text-main));
+    align-self: flex-start;
+}
+
+.crm-msg.sent {
+    background-color: hsla(var(--cyan), 0.12);
+    border: 1px solid hsla(var(--cyan), 0.2);
+    color: hsl(var(--text-main));
+    align-self: flex-end;
+}
+
+.crm-msg-text {
+    display: block;
+}
+
+.crm-msg-time {
+    display: block;
+    font-size: 0.5rem;
+    color: hsl(var(--text-muted));
+    margin-top: 2px;
+    text-align: right;
+}
+
+.crm-internal-note {
+    background-color: rgba(255, 183, 0, 0.06);
+    border-left: 2px solid #ffb800;
+    padding: 6px 10px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-self: flex-start;
+    max-width: 90%;
+}
+
+.crm-note-label {
+    font-size: 0.55rem;
+    font-weight: 700;
+    color: #ffb800;
+    text-transform: uppercase;
+}
+
+.crm-note-text {
+    font-size: 0.62rem;
+    color: hsl(var(--text-muted));
+    font-style: italic;
+}
+
+.crm-chat-input-bar {
+    border-top: 1px solid var(--border-glass);
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.crm-input-placeholder {
+    font-size: 0.65rem;
+    color: hsl(var(--text-muted));
+}
+
+.crm-assign-badge {
+    font-size: 0.6rem;
+    color: hsl(var(--cyan));
+    background-color: hsla(var(--cyan), 0.08);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
 /* ================= CASE STUDIES ================= */
 .case-card {
     background-color: hsl(var(--bg-card));
