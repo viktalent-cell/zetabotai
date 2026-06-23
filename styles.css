@@ -1183,6 +1183,10 @@ input:checked + .slider:before {
 }
 
 /* ================= ABOUT ME ================= */
+.Bridging-Elite-AI {
+    font-size: 2rem;
+}
+
 .about-image {
     display: flex;
     justify-content: center;
