@@ -2707,6 +2707,12 @@ input:checked + .slider:before {
     box-shadow: 0 0 16px rgba(214, 36, 159, 0.4);
 }
 
+.footer-brand .social-icon-link[aria-label="WhatsApp"]:hover {
+    background-color: #25d366;
+    border-color: #25d366;
+    box-shadow: 0 0 16px rgba(37, 211, 102, 0.4);
+}
+
 .footer-brand .social-svg {
     width: 18px;
     height: 18px;
