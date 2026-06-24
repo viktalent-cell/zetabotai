@@ -41,14 +41,13 @@ document.addEventListener('DOMContentLoaded', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Nav Link Click Event
+        // Nav Link Click Event — only intercept SPA links that have data-page
     navLinks.forEach(link => {
         link.addEventListener('click', (e) => {
-            e.preventDefault();
             const targetPage = link.getAttribute('data-page');
-            if (targetPage) {
-                navigateToPage(targetPage);
-            }
+            if (!targetPage) return; // No data-page → allow normal browser navigation
+            e.preventDefault();
+            navigateToPage(targetPage);
         });
     });
 
@@ -60,10 +59,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Logo Click triggers Home Page
+        // Logo Click triggers Home Page (only for SPA pages where href is '#')
     const logoNav = document.getElementById('nav-logo');
     if (logoNav) {
         logoNav.addEventListener('click', (e) => {
+            const href = logoNav.getAttribute('href');
+            if (href && href !== '#') return; // Has real href → allow normal navigation
             e.preventDefault();
             navigateToPage('home');
         });

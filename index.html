@@ -47,7 +47,7 @@
                                         <li><a href="#" class="nav-link" data-page="about">About Me</a></li>
                     <li><a href="#" class="nav-link" data-page="blog">Blog</a></li>
                     <li><a href="#" class="nav-link" data-page="location">Location</a></li>
-                    <li><a href="book.html" class="nav-link btn-nav">Book a Call Now</a></li>
+                    <li><a href="book.html" class="btn-nav">Book a Call Now</a></li>
                 </ul>
             </nav>
         </div>
@@ -938,7 +938,7 @@ CPA Offices, and Healthcare Clinics</p>
                                 <div class="footer-legal">
                 <h4>Legal & Tech Stack</h4>
                 <ul>
-                    <li><a href="/privacy-policy">Privacy Policy</a></li>
+                    <li><a href="privacy-policy.html">Privacy Policy</a></li>
                                         <li><a href="#">Terms of Service</a></li>
                     <li><span class="tech-tag">Hostinger Premium Hosting</span></li>
                     <li><span class="tech-tag">SSL Secured (Let's Encrypt)</span></li>
@@ -1025,17 +1025,6 @@ CPA Offices, and Healthcare Clinics</p>
     <script src="config.js"></script>
     <script src="app.js"></script>
 
-    <!-- Override: Book a Call Now link → navigate to standalone booking page -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // app.js calls e.preventDefault() on all .nav-link clicks.
-            // We add a second handler to force navigation to book.html.
-            document.querySelectorAll('a[href="book.html"]').forEach(function(link) {
-                link.addEventListener('click', function() {
-                    window.location.href = 'book.html';
-                });
-            });
-        });
-    </script>
+    
 </body>
 </html>
