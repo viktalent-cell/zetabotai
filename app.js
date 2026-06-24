@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
             targetSection.classList.add('active-section');
         }
 
-        // Update active class on links
+                // Update active class on links
         navLinks.forEach(link => {
             if (link.getAttribute('data-page') === pageId) {
                 link.classList.add('active');
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Update URL hash WITHOUT triggering a scroll or hashchange event
+        // Update URL hash (without triggering hashchange event)
         if (pageId && pageId !== 'home') {
             history.replaceState(null, '', '#' + pageId);
         } else {
@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-        // Logo Click triggers Home Page (only for SPA pages where href is '#')
+                // Logo Click triggers Home Page (only for SPA pages where href is '#')
     const logoNav = document.getElementById('nav-logo');
     if (logoNav) {
         logoNav.addEventListener('click', (e) => {
@@ -99,6 +99,29 @@ document.addEventListener('DOMContentLoaded', () => {
             navigateToPage('home');
         });
     }
+
+        // On page load, check URL hash and activate the corresponding section
+        function initializeFromHash() {
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                const targetSection = document.getElementById('page-' + hash);
+                if (targetSection) {
+                    navigateToPage(hash);
+                }
+            }
+        }
+        initializeFromHash();
+
+        // Listen for hash changes (e.g., browser back/forward)
+        window.addEventListener('hashchange', function() {
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                const targetSection = document.getElementById('page-' + hash);
+                if (targetSection) {
+                    navigateToPage(hash);
+                }
+            }
+        });
 
     // Navigation redirects for CTA buttons
     const btnAboutRedirect = document.querySelector('.btn-about-redirect');
@@ -258,49 +281,194 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 
-        // ================= BILLING PRICING TOGGLE (MRR Model) =================
-    const billingCheckbox = document.getElementById('billing-checkbox');
-    const amtStarter = document.getElementById('amt-starter');
-    const amtGrowth = document.getElementById('amt-growth');
-    const amtPartner = document.getElementById('amt-partner');
-    const perStarter = document.getElementById('per-starter');
-    const perGrowth = document.getElementById('per-growth');
-    const perPartner = document.getElementById('per-partner');
-    const origStarter = document.getElementById('orig-starter');
-    const origGrowth = document.getElementById('orig-growth');
-    const origPartner = document.getElementById('orig-partner');
+                                // ================= BILLING PRICING TOGGLE with Multi-Tier Coupon Support =================
+        const billingCheckbox = document.getElementById('billing-checkbox');
+        const amtStarter = document.getElementById('amt-starter');
+        const amtGrowth = document.getElementById('amt-growth');
+        const amtPartner = document.getElementById('amt-partner');
+        const perStarter = document.getElementById('per-starter');
+        const perGrowth = document.getElementById('per-growth');
+        const perPartner = document.getElementById('per-partner');
+        const origStarter = document.getElementById('orig-starter');
+        const origGrowth = document.getElementById('orig-growth');
+        const origPartner = document.getElementById('orig-partner');
 
-    if (billingCheckbox) {
-        billingCheckbox.addEventListener('change', () => {
-            if (billingCheckbox.checked) {
-                // Annual Plan: 20% discount (Save 20%)
-                amtStarter.textContent = '199';
-                perStarter.textContent = '/month';
-                origStarter.textContent = '$498';
-                
-                amtGrowth.textContent = '399';
-                perGrowth.textContent = '/month';
-                origGrowth.textContent = '$998';
-                
-                amtPartner.textContent = '1,199';
-                perPartner.textContent = '/month';
-                origPartner.textContent = '$2,998';
+        // --- Base prices per tier (monthly) ---
+        const BASE_MONTHLY = {
+            starter: 249,
+            growth: 499,
+            partner: 1399
+        };
+
+        // --- Base prices per tier (annual) ---
+        const BASE_ANNUAL = {
+            starter: 199,
+            growth: 399,
+            partner: 1199
+        };
+
+        // --- Original (reference) prices for strikethrough ---
+        const ORIG_REF = {
+            starter: 498,
+            growth: 998,
+            partner: 2798
+        };
+
+        // --- Website build reference prices ---
+        const WS_BASIC = 499;
+        const WS_PRO = 699;
+
+        // --- Multi-tier coupon dictionary ---
+        const COUPON_DISCOUNTS = {
+            'ZETA15': 15,
+            'ZETA20': 20,
+            'ZETA25': 25,
+            'ZETA30': 30,
+            'ZETA35': 35,
+            'ZETA40': 40,
+            'ZETA45': 45,
+            'ZETA50': 50
+        };
+
+        // --- Coupon state ---
+        let activeDiscountPercent = 0;
+
+        /**
+         * Format a number with commas for display.
+         */
+        function formatPrice(num) {
+            return num.toLocaleString('en-US');
+        }
+
+        /**
+         * Apply a percentage reduction to a value.
+         */
+        function applyDiscount(val, percent) {
+            if (percent <= 0) return val;
+            return Math.round(val * (1 - percent / 100));
+        }
+
+        /**
+         * Update all discount badges across all price cards.
+         */
+        function updateBadges(percent) {
+            var badges = document.querySelectorAll('.discount-badge-above');
+            badges.forEach(function(badge) {
+                if (percent > 0) {
+                    badge.textContent = percent + '% Discount Applied!';
+                } else {
+                    badge.textContent = '🎁 Limited Time Offer';
+                }
+            });
+        }
+
+        /**
+         * Recalculate all displayed prices based on:
+         * - billing toggle (monthly vs annual)
+         * - active coupon discount percentage
+         */
+        function updateAllPrices() {
+            var isAnnual = billingCheckbox.checked;
+            var basePrices = isAnnual ? BASE_ANNUAL : BASE_MONTHLY;
+            var pct = activeDiscountPercent;
+
+            // Calculate subscription prices
+            var starterVal = applyDiscount(basePrices.starter, pct);
+            var growthVal = applyDiscount(basePrices.growth, pct);
+            var partnerVal = applyDiscount(basePrices.partner, pct);
+
+            // Calculate original (strikethrough) prices
+            var origStarterVal = applyDiscount(ORIG_REF.starter, pct);
+            var origGrowthVal = applyDiscount(ORIG_REF.growth, pct);
+            var origPartnerVal = applyDiscount(ORIG_REF.partner, pct);
+
+            // Update DOM
+            amtStarter.textContent = formatPrice(starterVal);
+            amtGrowth.textContent = formatPrice(growthVal);
+            amtPartner.textContent = formatPrice(partnerVal);
+
+            perStarter.textContent = '/month';
+            perGrowth.textContent = '/month';
+            perPartner.textContent = '/month';
+
+            origStarter.textContent = '$' + formatPrice(origStarterVal);
+            origGrowth.textContent = '$' + formatPrice(origGrowthVal);
+            origPartner.textContent = '$' + formatPrice(origPartnerVal);
+
+            // Update website build one-time prices
+            updateWebsiteBuildPrices();
+
+            // Update dynamic badges
+            updateBadges(pct);
+        }
+
+        /**
+         * Update the one-time website build prices.
+         */
+        function updateWebsiteBuildPrices() {
+            var wsBasic = document.getElementById('ws-price-basic');
+            var wsPro = document.getElementById('ws-price-pro');
+            if (!wsBasic || !wsPro) return;
+
+            var pct = activeDiscountPercent;
+            var basicPrice = applyDiscount(WS_BASIC, pct);
+            var proPrice = applyDiscount(WS_PRO, pct);
+
+            wsBasic.textContent = '$' + formatPrice(basicPrice);
+            wsPro.textContent = '$' + formatPrice(proPrice);
+        }
+
+        // --- Billing toggle event (does NOT reset coupon) ---
+        if (billingCheckbox) {
+            billingCheckbox.addEventListener('change', function () {
+                updateAllPrices();
+            });
+        }
+
+        // ================= MULTI-PERCENTAGE COUPON CODE SYSTEM =================
+        var couponInput = document.getElementById('coupon-input');
+        var couponApplyBtn = document.getElementById('coupon-apply-btn');
+        var couponSuccessMsg = document.getElementById('coupon-success-msg');
+        var couponErrorMsg = document.getElementById('coupon-error-msg');
+
+        function applyCoupon(percent) {
+            activeDiscountPercent = percent;
+
+            if (percent > 0) {
+                couponSuccessMsg.textContent = 'Success! Your ' + percent + '% client discount has been applied to all options.';
+                couponSuccessMsg.classList.remove('hidden');
+                couponErrorMsg.classList.add('hidden');
             } else {
-                // Monthly Plan
-                amtStarter.textContent = '249';
-                perStarter.textContent = '/month';
-                origStarter.textContent = '$498';
-                
-                amtGrowth.textContent = '499';
-                perGrowth.textContent = '/month';
-                origGrowth.textContent = '$998';
-                
-                amtPartner.textContent = '1,499';
-                perPartner.textContent = '/month';
-                origPartner.textContent = '$2,998';
+                couponSuccessMsg.classList.add('hidden');
+                couponErrorMsg.classList.remove('hidden');
             }
-        });
-    }
+
+            updateAllPrices();
+        }
+
+        if (couponApplyBtn && couponInput) {
+            couponApplyBtn.addEventListener('click', function () {
+                var enteredCode = couponInput.value.trim().toUpperCase();
+
+                if (COUPON_DISCOUNTS.hasOwnProperty(enteredCode)) {
+                    var discount = COUPON_DISCOUNTS[enteredCode];
+                    couponInput.value = ''; // Clear input after success
+                    applyCoupon(discount);
+                } else {
+                    applyCoupon(0); // Invalid code — resets to 0
+                }
+            });
+
+            // Allow pressing Enter to submit coupon
+            couponInput.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    couponApplyBtn.click();
+                }
+            });
+        }
+
+        // Initialize prices on page load
+        updateAllPrices();
 
 
     // ================= LEAD MAGNETS & MODALS TRIGGER SYSTEM =================
@@ -822,8 +990,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 fallback = 'Our legal chatbot runs conflict checks, pre-qualifies client case details (injury date, case type), and sets calendar bookings instantly. Want us to send you a Custom Audit Checksheet?';
             } else if (query.includes('sample') || query.includes('free')) {
                 fallback = 'To claim your Free Sample: Nav to our Contact page, select Free Website / Automation Sample in the checklist, and submit your details. Vik will follow up in 48 hours!';
-            } else if (query.includes('price') || query.includes('cost')) {
-                        fallback = 'We offer a monthly Starter Setup at $249/mo, Operations Autopilot at $499/mo, and Fractional AI Partner at $1,499/mo with annual plans up to 20% off. Check our Pricing tab for full details!';
+                        } else if (query.includes('price') || query.includes('cost')) {
+                        fallback = 'We offer a monthly Starter Setup at $249/mo, Operations Autopilot at $499/mo, and Fractional AI Partner at $1,399/mo with annual plans up to 20% off. Check our Pricing tab for full details!';
             } else {
                 fallback = 'Thanks for checking in! Zetabot AI specializes in customized WhatsApp agents, AI chatbots, and Make/Zapier workflow integrations. Would you like to schedule a 10-Minute Call or claim a Free Sample?';
             }

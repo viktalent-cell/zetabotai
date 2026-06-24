@@ -604,21 +604,56 @@ CPA Offices, and Healthcare Clinics</p>
                     <h1>Transparent Pricing. Massive ROI.</h1>
                     <p class="section-desc-center">Choose the tier that fits your growth stage. Every setup is designed to pay for itself in hours saved within the first 30 days.</p>
                     
-                    <!-- Billing Toggle -->
+                                        <!-- Billing Toggle -->
                     <div class="billing-toggle-wrapper">
                         <span>Billed Monthly</span>
                         <label class="switch">
                             <input type="checkbox" id="billing-checkbox">
                             <span class="slider round"></span>
                         </label>
-                        <span>Billed Annually <span class="discount-badge">Save 20%</span></span>
+                        <span>Billed Annually <span class="discount-badge">Save up to 20%</span></span>
                     </div>
                 </div>
 
-                                <div class="pricing-grid grid-3col">
-                    <!-- Starter Tier -->
+                <!-- ================= MULTI-PERCENTAGE COUPON CODE BAR ================= -->
+                <div class="coupon-bar-wrapper">
+                    <div class="coupon-input-group">
+                        <input type="text" id="coupon-input" class="coupon-input" placeholder="Enter coupon code..." autocomplete="off">
+                        <button id="coupon-apply-btn" class="btn btn-primary coupon-btn">Apply</button>
+                    </div>
+                    <div id="coupon-success-msg" class="coupon-success-msg hidden"></div>
+                    <div id="coupon-error-msg" class="coupon-error-msg hidden">Invalid coupon code. Please try again.</div>
+                </div>
+
+                <!-- ================= DONE-FOR-YOU CUSTOM WEBSITE BUILD (Full-Width Callout) ================= -->
+                <div class="website-build-card">
+                    <div class="ws-badge">💻 One-Time Build</div>
+                    <h3>Need a High-Converting Digital Storefront First?</h3>
+                    <p class="ws-subtitle">Custom-built, AI-Ready websites for law firms, staffing agencies, and SMBs. Done-for-you layout—no generic templates.</p>
+                    <div class="ws-pricing-row">
+                        <div class="ws-tier">
+                            <span class="ws-price" id="ws-price-basic">$499</span>
+                            <span class="ws-label">Starter Build <small>(Up to 3 Pages): $499 One-Time</small></span>
+                        </div>
+                        <div class="ws-divider"></div>
+                        <div class="ws-tier">
+                            <span class="ws-price" id="ws-price-pro">$699</span>
+                            <span class="ws-label">Professional Build <small>(Up to 6 Pages): $699 One-Time</small></span>
+                        </div>
+                    </div>
+                    <div class="ws-mini-bullets">
+                        <span class="ws-bullet">Mobile-Optimized</span>
+                        <span class="ws-bullet">Built-in Lead Capture</span>
+                        <span class="ws-bullet">SEO &amp; Google Maps Architecture</span>
+                        <span class="ws-bullet">Built-in Social Feed Integration</span>
+                    </div>
+                    <button class="btn btn-primary btn-sample-trigger" data-service="Website Build">Get Your Free Website Sample</button>
+                </div>
+
+                <div class="pricing-grid grid-3col">
+                                        <!-- Starter Tier -->
                     <div class="price-card">
-                        <div class="discount-badge-above">🎉 50% Founder's Discount</div>
+                        <div class="discount-badge-above" data-tier="starter">🎁 Limited Time Offer</div>
                         <h3>Starter Setup</h3>
                         <p class="price-desc">Best for law firms or professionals automating scheduling and intake.</p>
                         <div class="price-amount">
@@ -639,10 +674,10 @@ CPA Offices, and Healthcare Clinics</p>
                         <button class="btn btn-secondary w-100 btn-sample-trigger" data-tier="Starter">Request Starter Sample</button>
                     </div>
 
-                    <!-- Growth Tier -->
+                                        <!-- Growth Tier -->
                     <div class="price-card popular">
                         <div class="popular-tag">MOST POPULAR</div>
-                        <div class="discount-badge-above">🎉 50% Founder's Discount</div>
+                        <div class="discount-badge-above" data-tier="growth">🎁 Limited Time Offer</div>
                         <h3>Operations Autopilot</h3>
                         <p class="price-desc">Best for staffing agencies and growing SMBs looking to automate data pipelines.</p>
                         <div class="price-amount">
@@ -654,8 +689,7 @@ CPA Offices, and Healthcare Clinics</p>
                         
                         <ul class="price-features">
                             <li>✓ WhatsApp Automation + Web AI Chatbot</li>
-                            <li>✓ 3 Core App Workflows (Make/Zapier)</li>
-                            <li>✓ ATS/CRM Sync & Candidate Parsing</li>
+                                                        <li>✓ 3 Core App Workflows (Make/Zapier)</li>
                             <li>✓ Google Sheets & Lead database setup</li>
                             <li>✓ Custom training call & guidebooks</li>
                             <li>✓ 30 Days of dedicated support</li>
@@ -664,23 +698,22 @@ CPA Offices, and Healthcare Clinics</p>
                         <button class="btn btn-primary w-100 btn-sample-trigger" data-tier="Growth">Get Autopilot Setup</button>
                     </div>
 
-                    <!-- Enterprise Tier -->
+                                        <!-- Enterprise Tier -->
                     <div class="price-card">
-                        <div class="discount-badge-above">🎉 50% Founder's Discount</div>
+                        <div class="discount-badge-above" data-tier="partner">🎁 Limited Time Offer</div>
                         <h3>Fractional AI Partner</h3>
                         <p class="price-desc">Best for scaling companies who need continuous workflow improvements.</p>
-                        <div class="price-amount">
-                            <span class="original-price" id="orig-partner">$2,998</span>
+                                                <div class="price-amount">
+                            <span class="original-price" id="orig-partner">$2,798</span>
                             <span class="currency">$</span>
-                            <span class="amount" id="amt-partner">1,499</span>
+                            <span class="amount" id="amt-partner">1,399</span>
                             <span class="period" id="per-partner">/month</span>
                         </div>
                         
                         <ul class="price-features">
                             <li>✓ Ongoing automation audits & optimization</li>
                             <li>✓ Unlimited workflow custom edits</li>
-                            <li>✓ Dedicated Slack channel communication</li>
-                            <li>✓ API development & complex database connections</li>
+                                                        <li>✓ Dedicated Slack channel communication</li>
                             <li>✓ Priority support (under 12-hour response)</li>
                         </ul>
                         
