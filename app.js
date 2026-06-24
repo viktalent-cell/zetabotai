@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const mobileNav = document.getElementById('main-nav');
     const mobileToggle = document.getElementById('mobile-toggle');
 
-    function navigateToPage(pageId) {
+        function navigateToPage(pageId) {
         // Hide all sections with transition
         sections.forEach(sec => {
             sec.classList.remove('active-section');
@@ -31,6 +31,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+        // Update URL hash WITHOUT triggering a scroll or hashchange event
+        if (pageId && pageId !== 'home') {
+            history.replaceState(null, '', '#' + pageId);
+        } else {
+            history.replaceState(null, '', window.location.pathname);
+        }
+
         // Close mobile menu if active
         if (mobileNav.classList.contains('mobile-active')) {
             mobileNav.classList.remove('mobile-active');
@@ -42,16 +49,39 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
         // Nav Link Click Event — only intercept SPA links that have data-page
-    navLinks.forEach(link => {
-        link.addEventListener('click', (e) => {
-            const targetPage = link.getAttribute('data-page');
-            if (!targetPage) return; // No data-page → allow normal browser navigation
-            e.preventDefault();
-            navigateToPage(targetPage);
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                const targetPage = link.getAttribute('data-page');
+                if (!targetPage) return; // No data-page → allow normal browser navigation
+                e.preventDefault();
+                navigateToPage(targetPage);
+            });
         });
-    });
 
-    // Mobile Navigation Toggle
+        // On page load, check URL hash and activate the corresponding section
+        function initializeFromHash() {
+            const hash = window.location.hash.substring(1); // Remove '#'
+            if (hash) {
+                const targetSection = document.getElementById('page-' + hash);
+                if (targetSection) {
+                    navigateToPage(hash);
+                }
+            }
+        }
+        initializeFromHash();
+
+        // Listen for hash changes (e.g., browser back/forward)
+        window.addEventListener('hashchange', function() {
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                const targetSection = document.getElementById('page-' + hash);
+                if (targetSection) {
+                    navigateToPage(hash);
+                }
+            }
+        });
+
+        // Mobile Navigation Toggle
     if (mobileToggle) {
         mobileToggle.addEventListener('click', () => {
             mobileNav.classList.toggle('mobile-active');
