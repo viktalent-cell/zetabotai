@@ -318,16 +318,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const WS_BASIC = 499;
         const WS_PRO = 699;
 
-        // --- Multi-tier coupon dictionary ---
+                // --- Multi-tier coupon dictionary (obfuscated keys — no sequential guessing) ---
         const COUPON_DISCOUNTS = {
-            'ZETA15': 15,
-            'ZETA20': 20,
-            'ZETA25': 25,
-            'ZETA30': 30,
-            'ZETA35': 35,
-            'ZETA40': 40,
-            'ZETA45': 45,
-            'ZETA50': 50
+            'SAVE-X9F2': 15,
+            'ZETA-FOUNDER-50': 50,
+            'LAUNCH-B7K3': 20,
+            'PARTNER-A8M1': 40,
+            'ALPHA-R5N9': 35,
+            'BETA-T4P7': 25,
+            'EARLY-Q2W6': 30,
+            'VIP-C3Z8': 45
         };
 
         // --- Coupon state ---
@@ -425,14 +425,34 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // ================= MULTI-PERCENTAGE COUPON CODE SYSTEM =================
+                // ================= MULTI-PERCENTAGE COUPON CODE SYSTEM (obfuscated + rate-limited) =================
         var couponInput = document.getElementById('coupon-input');
         var couponApplyBtn = document.getElementById('coupon-apply-btn');
         var couponSuccessMsg = document.getElementById('coupon-success-msg');
         var couponErrorMsg = document.getElementById('coupon-error-msg');
 
-        function applyCoupon(percent) {
+        // --- Anti-brute-force state ---
+        var invalidAttempts = 0;
+        var MAX_INVALID_ATTEMPTS = 3;
+        var isCouponLocked = false;
+
+        /**
+         * Apply a coupon discount percentage, or handle invalid / locked states.
+         * @param {number} percent  - Discount percent (> 0 = valid, 0 = invalid).
+         * @param {boolean} isLocked - Whether input should be locked due to rate limit.
+         */
+        function applyCoupon(percent, isLocked) {
             activeDiscountPercent = percent;
+
+            if (isLocked) {
+                couponSuccessMsg.classList.add('hidden');
+                couponErrorMsg.textContent = 'Too many invalid attempts. Please try again later.';
+                couponErrorMsg.classList.remove('hidden');
+                // Disable the input and button
+                couponInput.disabled = true;
+                couponApplyBtn.disabled = true;
+                return;
+            }
 
             if (percent > 0) {
                 couponSuccessMsg.textContent = 'Success! Your ' + percent + '% client discount has been applied to all options.';
@@ -440,6 +460,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 couponErrorMsg.classList.add('hidden');
             } else {
                 couponSuccessMsg.classList.add('hidden');
+                couponErrorMsg.textContent = 'Invalid coupon code. Please try again.';
                 couponErrorMsg.classList.remove('hidden');
             }
 
@@ -448,14 +469,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (couponApplyBtn && couponInput) {
             couponApplyBtn.addEventListener('click', function () {
+                // If already locked, do nothing
+                if (isCouponLocked) return;
+
                 var enteredCode = couponInput.value.trim().toUpperCase();
 
                 if (COUPON_DISCOUNTS.hasOwnProperty(enteredCode)) {
+                    // Valid code — reset attempts and apply
+                    invalidAttempts = 0;
                     var discount = COUPON_DISCOUNTS[enteredCode];
                     couponInput.value = ''; // Clear input after success
-                    applyCoupon(discount);
+                    applyCoupon(discount, false);
                 } else {
-                    applyCoupon(0); // Invalid code — resets to 0
+                    // Invalid code — increment attempts
+                    invalidAttempts++;
+
+                    if (invalidAttempts >= MAX_INVALID_ATTEMPTS) {
+                        isCouponLocked = true;
+                        applyCoupon(0, true); // Locked state
+                    } else {
+                        applyCoupon(0, false); // Normal invalid message
+                    }
                 }
             });
 
