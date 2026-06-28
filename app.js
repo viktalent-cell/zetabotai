@@ -831,12 +831,26 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // ================= AUTO-EXPAND TEXTAREA HELPER =================
+    function autoResizeInput() {
+    // Reset height to auto so scrollHeight gives us the true content height
+    botInputField.style.height = 'auto';
+    // Set the height to the scrollHeight (capped by CSS max-height)
+    botInputField.style.height = botInputField.scrollHeight + 'px';
+    }
+
+    // Attach input event listener to auto-resize when user types
+    if (botInputField) {
+    botInputField.addEventListener('input', autoResizeInput);
+    }
+
     // ================= VOICE CHAT (Web Speech API) =================
     const btnVoiceChat = document.getElementById('btn-voice-chat');
 
     let isListening = false;
     let isProcessing = false;
     let recognition = null;
+    let silenceTimer = null;
 
     function startVoiceChat() {
         // Determine the correct SpeechRecognition constructor
@@ -856,30 +870,46 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Create a new recognition instance
-        recognition = new SpeechRecognition();
+                recognition = new SpeechRecognition();
         recognition.interimResults = true;
-        recognition.continuous = false;
+        recognition.continuous = true;
         recognition.lang = 'en-US';
+
+        // Reset the persistent transcript accumulator for this session
+        let finalTranscript = '';
 
         isListening = true;
         btnVoiceChat.classList.add('is-listening');
         btnVoiceChat.classList.remove('is-processing');
 
-                // ── Handle real-time transcription ──
+                                                                // ── Handle real-time transcription with silence debounce ──
         recognition.onresult = function(event) {
+            // Cancel the previous silence timer — user is still speaking
+            clearTimeout(silenceTimer);
+
             let interimTranscript = '';
             for (let i = event.resultIndex; i < event.results.length; i++) {
                 const result = event.results[i];
                 if (result.isFinal) {
-                    // Append final transcript (spoken pause detected)
-                    interimTranscript += result[0].transcript;
+                    // Append finalized speech chunk to the persistent accumulator
+                    finalTranscript += result[0].transcript + ' ';
                 } else {
-                    // Interim results — replace as the user keeps speaking
+                    // Tentative words still being spoken — display but don't commit
                     interimTranscript += result[0].transcript;
                 }
             }
-            // Continuously update the chat input field with live speech
-            botInputField.value = interimTranscript;
+                        // Combine finalized text + current tentative text in the input field
+            botInputField.value = (finalTranscript + interimTranscript).trimStart();
+            // Auto-expand the textarea to show the full transcription
+            autoResizeInput();
+
+            // Start a new 2-second silence timer
+            // If no new speech comes in during this window, recognition will stop
+            silenceTimer = setTimeout(function() {
+                if (isListening) {
+                    recognition.stop();
+                }
+            }, 2000);
         };
 
         // ── Handle microphone / permission errors ──
@@ -890,10 +920,37 @@ document.addEventListener('DOMContentLoaded', () => {
             btnVoiceChat.classList.remove('is-listening');
         };
 
-        // ── Handle speech end (reset UI) ──
+                                // ── Handle speech end → auto-send to n8n ──
         recognition.onend = function() {
-            isListening = false;
+            // Clear any pending silence timer
+            if (silenceTimer) {
+                clearTimeout(silenceTimer);
+                silenceTimer = null;
+            }
+
+                        isListening = false;
+            isProcessing = true;
             btnVoiceChat.classList.remove('is-listening');
+            btnVoiceChat.classList.add('is-processing');
+
+            // Grab the final transcribed text
+            const finalText = botInputField.value.trim();
+
+            if (finalText) {
+                // Using Promise.resolve to await handleChatSend completion,
+                // then reset processing state
+                Promise.resolve(handleChatSend()).finally(function() {
+                    isProcessing = false;
+                    btnVoiceChat.classList.remove('is-processing');
+                    // Reset textarea height after sending
+                    resetInputHeight();
+                });
+            } else {
+                // No text transcribed — just reset
+                isProcessing = false;
+                btnVoiceChat.classList.remove('is-processing');
+                resetInputHeight();
+            }
         };
 
         // Start listening
@@ -904,11 +961,20 @@ document.addEventListener('DOMContentLoaded', () => {
         btnVoiceChat.addEventListener('click', startVoiceChat);
     }
 
+        function resetInputHeight() {
+        // Reset textarea height back to a single row
+        botInputField.style.height = 'auto';
+        // Force a reflow so the scrollHeight resets properly
+        void botInputField.scrollHeight;
+    }
+
     async function handleChatSend() {
         const text = botInputField.value.trim();
         if (text) {
             appendMessage(text, 'user');
             botInputField.value = '';
+            // Reset the textarea height after clearing
+            resetInputHeight();
             await generateBotReply(text);
         }
     }

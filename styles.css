@@ -2520,16 +2520,21 @@ input:checked + .slider:before {
     background-color: rgba(0, 0, 0, 0.15);
 }
 
-.bot-win-input input {
+.bot-win-input textarea {
     flex-grow: 1;
     background: none;
     border: none;
     outline: none;
     color: hsl(var(--text-main));
     font-size: 0.75rem;
+    resize: none;
+    max-height: 120px;
+    overflow-y: auto;
+    font-family: inherit;
+    line-height: 1.4;
 }
 
-/* ================= BOT INPUT FIELD TEXT VISIBILITY FIX ================= */
+/* ================= BOT INPUT FIELD — AUTO-EXPANDING TEXTAREA ================= */
 #bot-input-field {
     color: #ffffff !important;
     border: 1px solid rgb(255, 255, 255) !important;
@@ -2538,12 +2543,32 @@ input:checked + .slider:before {
     padding: 8px 12px;
     outline: none;
     transition: border-color 0.2s ease;
+    resize: none;
+    max-height: 120px;
+    overflow-y: auto;
+    width: 100%;
+    display: block;
+    font-family: inherit;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    box-sizing: border-box;
 }
 #bot-input-field:focus {
     border-color: #00d2ff !important;
 }
 #bot-input-field::placeholder {
     color: rgb(255, 255, 255);
+}
+/* Scrollbar styling inside the textarea (dark theme) */
+#bot-input-field::-webkit-scrollbar {
+    width: 6px;
+}
+#bot-input-field::-webkit-scrollbar-track {
+    background: transparent;
+}
+#bot-input-field::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
 }
 
 .bot-win-input button {
