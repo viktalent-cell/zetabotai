@@ -831,6 +831,79 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // ================= VOICE CHAT (Web Speech API) =================
+    const btnVoiceChat = document.getElementById('btn-voice-chat');
+
+    let isListening = false;
+    let isProcessing = false;
+    let recognition = null;
+
+    function startVoiceChat() {
+        // Determine the correct SpeechRecognition constructor
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            console.warn('[VoiceChat] SpeechRecognition not supported in this browser.');
+            return;
+        }
+
+        // Toggle off if already listening
+        if (isListening) {
+            if (recognition) {
+                recognition.stop();
+            }
+            return;
+        }
+
+        // Create a new recognition instance
+        recognition = new SpeechRecognition();
+        recognition.interimResults = true;
+        recognition.continuous = false;
+        recognition.lang = 'en-US';
+
+        isListening = true;
+        btnVoiceChat.classList.add('is-listening');
+        btnVoiceChat.classList.remove('is-processing');
+
+                // ── Handle real-time transcription ──
+        recognition.onresult = function(event) {
+            let interimTranscript = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const result = event.results[i];
+                if (result.isFinal) {
+                    // Append final transcript (spoken pause detected)
+                    interimTranscript += result[0].transcript;
+                } else {
+                    // Interim results — replace as the user keeps speaking
+                    interimTranscript += result[0].transcript;
+                }
+            }
+            // Continuously update the chat input field with live speech
+            botInputField.value = interimTranscript;
+        };
+
+        // ── Handle microphone / permission errors ──
+        recognition.onerror = function(event) {
+            console.error('[VoiceChat] Error:', event.error, event.message || '');
+            // Reset listening state
+            isListening = false;
+            btnVoiceChat.classList.remove('is-listening');
+        };
+
+        // ── Handle speech end (reset UI) ──
+        recognition.onend = function() {
+            isListening = false;
+            btnVoiceChat.classList.remove('is-listening');
+        };
+
+        // Start listening
+        recognition.start();
+    }
+
+    if (btnVoiceChat) {
+        btnVoiceChat.addEventListener('click', startVoiceChat);
+    }
+
     async function handleChatSend() {
         const text = botInputField.value.trim();
         if (text) {

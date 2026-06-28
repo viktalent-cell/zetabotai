@@ -2554,6 +2554,68 @@ input:checked + .slider:before {
     cursor: pointer;
 }
 
+/* ================= VOICE CHAT MIC BUTTON ================= */
+.btn-voice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50% !important;
+    padding: 0 !important;
+    background: none;
+    border: none;
+    color: hsl(var(--text-muted));
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+}
+
+.btn-voice:hover {
+    color: hsl(var(--cyan));
+    background-color: hsla(var(--cyan), 0.1);
+}
+
+.btn-voice .mic-icon {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+/* Listening state — pulsing red */
+.btn-voice.is-listening {
+    color: #ff3b30 !important;
+    background-color: rgba(255, 59, 48, 0.12) !important;
+    animation: micPulse 1s ease-in-out infinite;
+    box-shadow: 0 0 10px rgba(255, 59, 48, 0.3);
+}
+
+@keyframes micPulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.15);
+        opacity: 0.8;
+    }
+}
+
+/* Processing/loading state — disabled style */
+.btn-voice.is-processing {
+    color: hsl(var(--text-muted)) !important;
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    cursor: not-allowed;
+    opacity: 0.5;
+    animation: none;
+    box-shadow: none;
+}
+
+.btn-voice.is-processing:hover {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    color: hsl(var(--text-muted)) !important;
+}
+
 .location-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
