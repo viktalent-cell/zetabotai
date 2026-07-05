@@ -964,6 +964,28 @@ document.addEventListener('DOMContentLoaded', () => {
         );
     }
 
+    /**
+     * Converts a base64-encoded MP3 string into an HTML5 Audio object.
+     * Returns the Audio element, or null on failure.
+     */
+    function createAudioFromBase64(base64String) {
+        try {
+            const binaryString = atob(base64String);
+            const bytes = new Uint8Array(binaryString.length);
+            for (let i = 0; i < binaryString.length; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            const blob = new Blob([bytes], { type: 'audio/mpeg' });
+            const audioUrl = URL.createObjectURL(blob);
+            const audio = new Audio(audioUrl);
+            console.log('[Audio] ✅ Audio object created from base64, duration pending load...');
+            return audio;
+        } catch (error) {
+            console.error('[Audio] ❌ Failed to create audio from base64:', error.message);
+            return null;
+        }
+    }
+
     function appendMessage(text, sender) {
         const msgNode = document.createElement('div');
         msgNode.className = `bot-msg-line ${sender}`;
@@ -1014,6 +1036,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (reply) {
             appendMessage(reply, 'bot');
+            // ── Handle TTS audio: parse, load, and auto-play ──
+            if (response && response.audio) {
+                console.log('[Audio] 📦 Audio data received, base64 length:', response.audio.length);
+                window._lastAudioResponse = createAudioFromBase64(response.audio);
+                if (window._lastAudioResponse) {
+                    window._lastAudioResponse.addEventListener('canplaythrough', () => {
+                        console.log('[Audio] ▶️ Audio loaded, attempting auto-play...');
+                        window._lastAudioResponse.play().then(() => {
+                            console.log('[Audio] 🔈 Playing audio response...');
+                        }).catch(err => {
+                            console.warn('[Audio] ⚠️ Autoplay blocked by browser:', err.message);
+                            console.warn('[Audio] ℹ️  User must interact with the page first (click anywhere).');
+                        });
+                    }, { once: true });
+                    // Fallback: if canplaythrough already fired before listener was attached
+                    if (window._lastAudioResponse.readyState >= 3) {
+                        console.log('[Audio] ▶️ Audio already loaded, playing immediately...');
+                        window._lastAudioResponse.play().catch(err => {
+                            console.warn('[Audio] ⚠️ Autoplay blocked:', err.message);
+                        });
+                    }
+                }
+            }
         } else {
             // Fallback: use mock data if webhook fails
             const query = userQuery.toLowerCase();
