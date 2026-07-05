@@ -4,6 +4,33 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
+    // ================= AUDIO CONTEXT UNLOCK (prevents 2nd permission popup) =================
+    // Browsers require a user gesture before allowing audio playback.
+    // We create and resume an AudioContext on the first user interaction so that
+    // when TTS audio arrives later, the browser already trusts this session.
+    let audioUnlocked = false;
+    function unlockAudio() {
+        if (audioUnlocked) return;
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+                const ctx = new AudioCtx();
+                if (ctx.state === 'suspended') {
+                    ctx.resume().then(() => {
+                        console.log('[Audio] 🔓 AudioContext unlocked for this session.');
+                    });
+                }
+                // Keep a reference to prevent garbage collection
+                window.__audioCtx = ctx;
+                audioUnlocked = true;
+            }
+        } catch (e) {
+            console.warn('[Audio] Could not unlock AudioContext:', e.message);
+        }
+    }
+    // Unlock on ANY user click — mic, send button, chatbot bubble, anywhere on page
+    document.addEventListener('click', unlockAudio, { once: true });
+
     // ================= DYNAMIC SPA ROUTING =================
     const navLinks = document.querySelectorAll('.nav-link, .foot-link');
     const sections = document.querySelectorAll('.page-section');
