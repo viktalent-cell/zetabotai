@@ -26,7 +26,7 @@
 
 const APP_CONFIG = (function() {
     // ═══════════ TWEAK THESE TWO ═══════════
-    const SERVER = 'local';      // 'api' | 'ai' | 'local'
+    const SERVER = 'api';      // 'api' | 'ai' | 'local'
     const MODE   = 'production'; // 'development' | 'production'
     // ═══════════════════════════════════════
 
