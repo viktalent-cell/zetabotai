@@ -1149,9 +1149,6 @@ document.addEventListener('DOMContentLoaded', () => {
         recognition.continuous = true;
         recognition.lang = 'en-US';
 
-        // Reset the persistent transcript accumulator for this session
-        let finalTranscript = '';
-
         isListening = true;
         btnVoiceChat.classList.add('is-listening');
         btnVoiceChat.classList.remove('is-processing');
@@ -1161,19 +1158,37 @@ document.addEventListener('DOMContentLoaded', () => {
             // Cancel the previous silence timer — user is still speaking
             clearTimeout(silenceTimer);
 
-            let interimTranscript = '';
-            for (let i = event.resultIndex; i < event.results.length; i++) {
+            // Compute incremental diffs between consecutive results.
+            // Android Chrome can deliver cumulative transcripts per result
+            // (e.g. result[0]="hey", result[1]="hey what's", result[2]="hey what's up")
+            // as well as re-deliver ALL results on every onresult.
+            // By extracting only the *new* text relative to the previous final
+            // result, we avoid duplication in both scenarios.
+            let transcript = '';
+            let prevText = '';
+            for (let i = 0; i < event.results.length; i++) {
                 const result = event.results[i];
+                const text = result[0].transcript.trim();
                 if (result.isFinal) {
-                    // Append finalized speech chunk to the persistent accumulator
-                    finalTranscript += result[0].transcript + ' ';
+                    if (prevText && text.startsWith(prevText)) {
+                        // Cumulative: extract only new portion
+                        var addition = text.substring(prevText.length).trim();
+                        if (addition) transcript += addition + ' ';
+                    } else {
+                        // Independent segment
+                        transcript += text + ' ';
+                    }
+                    prevText = text;
                 } else {
-                    // Tentative words still being spoken — display but don't commit
-                    interimTranscript += result[0].transcript;
+                    // Interim: show what's new since last final
+                    if (prevText && text.startsWith(prevText)) {
+                        transcript += text.substring(prevText.length).trim();
+                    } else {
+                        transcript += text;
+                    }
                 }
             }
-                        // Combine finalized text + current tentative text in the input field
-            botInputField.value = (finalTranscript + interimTranscript).trimStart();
+            botInputField.value = transcript.trim();
             // Auto-expand the textarea to show the full transcription
             autoResizeInput();
 
