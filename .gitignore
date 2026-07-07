@@ -1,3 +1,6 @@
 # Local Netlify folder
 .netlify
 .csv
+
+# Playwright test suite (not deployed to Netlify)
+tests/

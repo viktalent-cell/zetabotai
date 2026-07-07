@@ -1127,6 +1127,13 @@ document.addEventListener('DOMContentLoaded', () => {
     let silenceTimer = null;
 
     function startVoiceChat() {
+        // ── Audio-interruption guard: stop any actively-playing TTS audio ──
+        if (window._lastAudioResponse && !window._lastAudioResponse.paused) {
+            window._lastAudioResponse.pause();
+            window._lastAudioResponse.currentTime = 0;
+            console.log('[Audio] ⏹️ TTS audio interrupted by mic click.');
+        }
+
         // Determine the correct SpeechRecognition constructor
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
