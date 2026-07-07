@@ -25,16 +25,28 @@
    ========================================================================== */
 
 const APP_CONFIG = (function() {
-    // ═══════════ TWEAK THESE TWO ═══════════
+    // ═══════════ TWEAK THESE ═══════════════
     const SERVER = 'local';      // 'api' | 'ai' | 'local'
     const MODE   = 'production'; // 'development' | 'production'
     // ═══════════════════════════════════════
 
+    // ── Mobile / LAN testing ────────────────────────────────────
+    // When SERVER='local' and testing from a phone/tablet on the
+    // same Wi-Fi, set LOCAL_IP to your computer's LAN address
+    // (e.g. '192.168.1.100').  Leave null to use localhost
+    // (works with ADB reverse or desktop browser).
+    const LOCAL_IP = null;       // e.g. '192.168.1.100' | null
+    // ─────────────────────────────────────────────────────────────
+
     // ── Server base URLs ────────────────────────────────────────
+    const localBase = LOCAL_IP
+        ? 'http://' + LOCAL_IP + ':5678'
+        : 'http://localhost:5678';
+
     const SERVERS = {
         api:   { label: 'api.zetabotai.com',    base: 'https://api.zetabotai.com' },
         ai:    { label: 'ai.zetabotai.com',     base: 'https://ai.zetabotai.com' },
-        local: { label: 'localhost:5678',       base: 'http://localhost:5678' }
+        local: { label: LOCAL_IP ? LOCAL_IP + ':5678' : 'localhost:5678',  base: localBase }
     };
 
     // ── Webhook path prefix per mode ────────────────────────────
