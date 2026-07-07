@@ -1205,7 +1205,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (isListening) {
                     recognition.stop();
                 }
-            }, 2000);
+            }, 1000);
         };
 
         // ── Handle microphone / permission errors ──
