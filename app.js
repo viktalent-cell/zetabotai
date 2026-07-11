@@ -528,8 +528,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Initialize prices on page load
-        updateAllPrices();
+        // Initialize prices on page load (only if pricing elements exist)
+        if (billingCheckbox) {
+            updateAllPrices();
+        }
 
 
     // ================= LEAD MAGNETS & MODALS TRIGGER SYSTEM =================
@@ -1255,6 +1257,123 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (btnVoiceChat) {
         btnVoiceChat.addEventListener('click', startVoiceChat);
+    }
+
+    // ================= VOICE CHAT FOR AI BOOKING ASSISTANT =================
+    const btnVoiceBooking = document.getElementById('btn-voice-booking');
+
+    let isBookingListening = false;
+    let isBookingProcessing = false;
+    let bookingRecognition = null;
+    let bookingSilenceTimer = null;
+
+    function startBookingVoiceChat() {
+        // ── Audio-interruption guard ──
+        if (window._lastAudioResponse && !window._lastAudioResponse.paused) {
+            window._lastAudioResponse.pause();
+            window._lastAudioResponse.currentTime = 0;
+            console.log('[Audio] ⏹️ TTS audio interrupted by booking mic click.');
+        }
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            console.warn('[VoiceChat-Booking] SpeechRecognition not supported in this browser.');
+            return;
+        }
+
+        // Toggle off if already listening
+        if (isBookingListening) {
+            if (bookingRecognition) {
+                bookingRecognition.stop();
+            }
+            return;
+        }
+
+        // Create a new recognition instance
+        bookingRecognition = new SpeechRecognition();
+        bookingRecognition.interimResults = true;
+        bookingRecognition.continuous = true;
+        bookingRecognition.lang = 'en-US';
+
+        isBookingListening = true;
+        btnVoiceBooking.classList.add('is-listening');
+        btnVoiceBooking.classList.remove('is-processing');
+
+        // ── Handle real-time transcription with silence debounce ──
+        bookingRecognition.onresult = function(event) {
+            clearTimeout(bookingSilenceTimer);
+
+            let transcript = '';
+            let prevText = '';
+            for (let i = 0; i < event.results.length; i++) {
+                const result = event.results[i];
+                const text = result[0].transcript.trim();
+                if (result.isFinal) {
+                    if (prevText && text.startsWith(prevText)) {
+                        var addition = text.substring(prevText.length).trim();
+                        if (addition) transcript += addition + ' ';
+                    } else {
+                        transcript += text + ' ';
+                    }
+                    prevText = text;
+                } else {
+                    if (prevText && text.startsWith(prevText)) {
+                        transcript += text.substring(prevText.length).trim();
+                    } else {
+                        transcript += text;
+                    }
+                }
+            }
+            if (aiChatInput) {
+                aiChatInput.value = transcript.trim();
+            }
+
+            bookingSilenceTimer = setTimeout(function() {
+                if (isBookingListening) {
+                    bookingRecognition.stop();
+                }
+            }, 1000);
+        };
+
+        // ── Handle microphone / permission errors ──
+        bookingRecognition.onerror = function(event) {
+            console.error('[VoiceChat-Booking] Error:', event.error, event.message || '');
+            isBookingListening = false;
+            btnVoiceBooking.classList.remove('is-listening');
+        };
+
+        // ── Handle speech end → auto-send to booking agent ──
+        bookingRecognition.onend = function() {
+            if (bookingSilenceTimer) {
+                clearTimeout(bookingSilenceTimer);
+                bookingSilenceTimer = null;
+            }
+
+            isBookingListening = false;
+            isBookingProcessing = true;
+            btnVoiceBooking.classList.remove('is-listening');
+            btnVoiceBooking.classList.add('is-processing');
+
+            const finalText = aiChatInput ? aiChatInput.value.trim() : '';
+
+            if (finalText) {
+                Promise.resolve(handleAiChatSend()).finally(function() {
+                    isBookingProcessing = false;
+                    btnVoiceBooking.classList.remove('is-processing');
+                });
+            } else {
+                isBookingProcessing = false;
+                btnVoiceBooking.classList.remove('is-processing');
+            }
+        };
+
+        // Start listening
+        bookingRecognition.start();
+    }
+
+    if (btnVoiceBooking) {
+        btnVoiceBooking.addEventListener('click', startBookingVoiceChat);
     }
 
         function resetInputHeight() {

@@ -316,6 +316,50 @@
             transform: none;
         }
 
+        /* Mic button overrides — inherit from styles.css .btn-voice */
+        .ai-chat-input .btn-voice {
+            width: 32px;
+            height: 32px;
+            border-radius: 50% !important;
+            padding: 0 !important;
+            background: none;
+            border: none;
+            color: hsl(var(--text-muted));
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .ai-chat-input .btn-voice:hover {
+            color: hsl(var(--cyan));
+            background-color: hsla(var(--cyan), 0.1);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .ai-chat-input .btn-voice.is-listening {
+            color: #ff3b30 !important;
+            background-color: rgba(255, 59, 48, 0.12) !important;
+            animation: micPulse 1s ease-in-out infinite;
+            box-shadow: 0 0 10px rgba(255, 59, 48, 0.3);
+        }
+
+        .ai-chat-input .btn-voice.is-processing {
+            color: hsl(var(--text-muted)) !important;
+            background-color: rgba(255, 255, 255, 0.03) !important;
+            cursor: not-allowed;
+            opacity: 0.5;
+            animation: none;
+            box-shadow: none;
+        }
+
+        @keyframes micPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.8; }
+        }
+
         .bot-pulse-dot {
             width: 10px;
             height: 10px;
@@ -503,6 +547,9 @@
 
                             <div class="ai-chat-input">
                                 <input type="text" id="ai-chat-input" placeholder="Type your reply..." autocomplete="off">
+                                <button id="btn-voice-booking" class="btn-voice" title="Voice input">
+                                    <svg class="mic-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+                                </button>
                                 <button id="ai-chat-send">&#10140;</button>
                             </div>
 
@@ -633,6 +680,9 @@
             
             <div class="bot-win-input">
                 <textarea rows="1" id="bot-input-field" placeholder="Ask about services, setup, etc..."></textarea>
+                <button id="btn-voice-chat" class="btn-voice" title="Voice input">
+                    <svg class="mic-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+                </button>
                 <button id="btn-bot-send">➔</button>
             </div>
         </div>
