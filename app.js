@@ -1092,8 +1092,8 @@ document.addEventListener('DOMContentLoaded', () => {
             // Fallback: use mock data if webhook fails
             const query = userQuery.toLowerCase();
             let fallback = '';
-            if (query.includes('staffing') || query.includes('recruit')) {
-                fallback = 'We build resume screening pipelines that parse credentials in 60 seconds, sync ATS databases, and auto-book candidates. Would you like a Free Web Design Sample to see how it works?';
+            if (query.includes('intake') || query.includes('qualify')) {
+                fallback = 'Our AI legal intake agents qualify prospects 24/7, log practice-area details, run conflict checks, and book consultations instantly. Would you like a Free Legal Site Sample to see how it works?';
             } else if (query.includes('law') || query.includes('legal') || query.includes('intake')) {
                 fallback = 'Our legal chatbot runs conflict checks, pre-qualifies client case details (injury date, case type), and sets calendar bookings instantly. Want us to send you a Custom Audit Checksheet?';
             } else if (query.includes('sample') || query.includes('free')) {
