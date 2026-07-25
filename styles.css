@@ -3065,6 +3065,12 @@ input:checked + .slider:before {
     box-shadow: 0 0 16px rgba(37, 211, 102, 0.4);
 }
 
+.footer-brand .social-icon-link[aria-label="X (Twitter)"]:hover {
+    background-color: #000000;
+    border-color: #333333;
+    box-shadow: 0 0 16px rgba(255, 255, 255, 0.2);
+}
+
 .footer-brand .social-svg {
     width: 18px;
     height: 18px;
