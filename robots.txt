@@ -1,0 +1,13 @@
+# Zetabot AI — robots.txt
+# Allow all search engines to crawl the site.
+
+User-agent: *
+Allow: /
+
+# Disallow internal/utility paths that should not be indexed
+Disallow: /netlify/
+Disallow: /.netlify/
+Disallow: /tests/
+
+# Sitemap location
+Sitemap: https://zetabotai.com/sitemap.xml
