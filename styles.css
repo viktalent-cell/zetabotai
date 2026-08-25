@@ -1408,6 +1408,49 @@ a:hover {
     text-transform: uppercase;
 }
 
+/* ================= INDUSTRIES GRID ================= */
+.industries-grid {
+    gap: 20px;
+}
+
+.industry-card {
+    background-color: hsl(var(--bg-card));
+    border: 1px solid var(--border-glass);
+    border-radius: 14px;
+    padding: 30px;
+    transition: border-color 0.3s ease, transform 0.3s ease;
+}
+
+.industry-card:hover {
+    border-color: hsla(var(--cyan), 0.4);
+    transform: translateY(-3px);
+}
+
+.industry-icon {
+    font-size: 2rem;
+    line-height: 1;
+    margin-bottom: 15px;
+}
+
+.industry-card h2 {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+}
+
+.industry-card p {
+    font-size: 0.9rem;
+    color: hsl(var(--text-main));
+    margin-bottom: 15px;
+}
+
+.industry-card .srv-benefits {
+    margin: 0;
+}
+
+.industry-card .srv-benefits li {
+    font-size: 0.85rem;
+}
+
 /* ================= DONE-FOR-YOU CUSTOM WEBSITE BUILD ================= */
 .website-build-card {
     background: linear-gradient(135deg, hsla(var(--primary), 0.12), hsla(var(--cyan), 0.08));

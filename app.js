@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function calculateSavings() {
-        const hourlyRate = parseInt(rateInput.value) || 30;
+        const hourlyRate = parseInt(rateInput.value) || 100;
         const hoursPerWeek = parseInt(hoursInput.value) || 15;
         const monthlyLeads = parseInt(leadsInput.value) || 100;
 
@@ -727,7 +727,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Only send initial greeting if there are no messages yet
         if (aiChatMessages.children.length === 0) {
-            const greeting = 'Hello! I can help you schedule a 10-minute audit call with Vik. Please tell me your name, email, and any preferred date or time, and I will check availability.';
+            const greeting = 'Hello! I can help you schedule a 10-minute strategy call with Vik. Please tell me your name, email, and any preferred date or time, and I will check availability.';
             appendAiMessage(greeting, 'bot');
         }
     }
@@ -771,7 +771,7 @@ document.addEventListener('DOMContentLoaded', () => {
             bookingSuccessBox.classList.add('hidden');
             bookingSessionId = 'booking_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
             // Send fresh greeting
-            const greeting = 'Hello! I can help you schedule a 10-minute audit call with Vik. Please tell me your name, email, and any preferred date or time, and I will check availability.';
+            const greeting = 'Hello! I can help you schedule a 10-minute strategy call with Vik. Please tell me your name, email, and any preferred date or time, and I will check availability.';
             appendAiMessage(greeting, 'bot');
         });
     }
@@ -1092,16 +1092,16 @@ document.addEventListener('DOMContentLoaded', () => {
             // Fallback: use mock data if webhook fails
             const query = userQuery.toLowerCase();
             let fallback = '';
-            if (query.includes('intake') || query.includes('qualify')) {
-                fallback = 'Our AI legal intake agents qualify prospects 24/7, log practice-area details, run conflict checks, and book consultations instantly. Would you like a Free Legal Site Sample to see how it works?';
-            } else if (query.includes('law') || query.includes('legal') || query.includes('intake')) {
-                fallback = 'Our legal chatbot runs conflict checks, pre-qualifies client case details (injury date, case type), and sets calendar bookings instantly. Want us to send you a Custom Audit Checksheet?';
+            if (query.includes('intake') || query.includes('qualify') || query.includes('lead')) {
+                fallback = 'Our AI agents capture and qualify leads 24/7, answer FAQs, and book consultations instantly across your website and WhatsApp. Would you like a Free Website or Automation Sample to see how it works?';
+            } else if (query.includes('automation') || query.includes('workflow') || query.includes('ai') || query.includes('bot')) {
+                fallback = 'Our workflow automation connects your CRM, generates documents, and eliminates repetitive admin tasks. Want us to send you a Custom Business Automation Audit?';
             } else if (query.includes('sample') || query.includes('free')) {
                 fallback = 'To claim your Free Sample: Nav to our Contact page, select Free Website / Automation Sample in the checklist, and submit your details. Vik will follow up in 48 hours!';
                         } else if (query.includes('price') || query.includes('cost')) {
                         fallback = 'We offer a monthly Starter Setup at $249/mo, Operations Autopilot at $499/mo, and Fractional AI Partner at $1,399/mo with annual plans up to 20% off. Check our Pricing tab for full details!';
             } else {
-                fallback = 'Thanks for checking in! Zetabot AI specializes in customized WhatsApp agents, AI chatbots, and Make/Zapier workflow integrations. Would you like to schedule a 10-Minute Call or claim a Free Sample?';
+                fallback = 'Thanks for checking in! Zetabot AI specializes in AI agents, business workflow automation, and web development for small businesses and licensed professionals. Would you like to schedule a 10-Minute Call or claim a Free Sample?';
             }
             appendMessage(fallback, 'bot');
         }

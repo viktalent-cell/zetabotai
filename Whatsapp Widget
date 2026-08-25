@@ -14,7 +14,7 @@
                 <span class="wa-popup-close" id="wa-popup-close">×</span>
             </div>
             <div class="wa-popup-body">
-                <p>Hey there! Need help automating your staffing pipeline, law firm intake, or customer service? Let's chat!</p>
+                <p>Hey there! Need help automating your lead capture, workflows, or customer service? Let's chat!</p>
             </div>
             <div class="wa-popup-footer">
                 <a href="https://wa.me/919999999999?text=Hi%20Vik,%20I%20want%20to%20discuss%20automation%20for%20my%20business." target="_blank" class="btn btn-wa-send" id="btn-wa-link">
